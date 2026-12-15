@@ -2,7 +2,7 @@ import { money, clampSettings, validateSettings } from './settings.js';
 import { describeTotal } from './count.js';
 import { Game } from './game.js';
 import { buildEv, runSim } from './analysis.js';
-import { buildChart } from './chart.js';
+import { buildChart, chartFocus } from './chart.js';
 import { QUOTES } from './dealer.js';
 import { loadStore, saveStored } from './storage.js';
 
@@ -44,29 +44,45 @@ function saveStore() {
       tips: game.tips,
       nextBets: game.nextBets.slice(),
       lastCommitted: game.lastCommitted
-    }
+    },
+    table: game.toSnapshot()
   };
-    saveStored(data);
-  }
+  saveStored(data);
+}
 
 function boot() {
   const saved = loadStore();
   const settings = clampSettings(saved.settings || {});
-  game = new Game(settings);
-  sessionAnchor = Number.isFinite(saved.sessionAnchor) ? saved.sessionAnchor : settings.bankrollStart;
   const prefs = saved.prefs || {};
   const session = saved.session || {};
-  if (Number.isFinite(session.bankroll)) {
-    game.bankroll = session.bankroll;
-    game.roundsPlayed = session.roundsPlayed || 0;
-    game.roundsWon = session.roundsWon || 0;
-    game.handsWon = session.handsWon || 0;
-    game.tips = session.tips || 0;
-    if (Array.isArray(session.nextBets) && session.nextBets.length) game.nextBets = session.nextBets.slice();
-    if (Array.isArray(session.lastCommitted)) game.lastCommitted = session.lastCommitted.slice();
+  let restored = null;
+  try {
+    if (saved.table) restored = Game.fromSnapshot(saved.table);
+  } catch (err) {
+    restored = null;
   }
-  game.followCount = prefs.followCount !== false;
-  if (prefs.twoSpots) game.setTwoSpots(true);
+  if (restored) {
+    game = restored;
+  } else {
+    game = new Game(settings);
+    if (Number.isFinite(session.bankroll)) {
+      game.bankroll = session.bankroll;
+      game.roundsPlayed = session.roundsPlayed || 0;
+      game.roundsWon = session.roundsWon || 0;
+      game.handsWon = session.handsWon || 0;
+      game.tips = session.tips || 0;
+      if (Array.isArray(session.nextBets) && session.nextBets.length) game.nextBets = session.nextBets.slice();
+      if (Array.isArray(session.lastCommitted)) game.lastCommitted = session.lastCommitted.slice();
+    }
+    const mid = saved.table && saved.table.state && saved.table.state !== 'idle' && saved.table.state !== 'done';
+    if (mid && Array.isArray(session.lastCommitted)) {
+      const refund = session.lastCommitted.reduce((sum, bet) => sum + (Number(bet) || 0), 0);
+      game.bankroll = money(game.bankroll + refund);
+    }
+    game.followCount = prefs.followCount !== false;
+    if (prefs.twoSpots) game.setTwoSpots(true);
+  }
+  sessionAnchor = Number.isFinite(saved.sessionAnchor) ? saved.sessionAnchor : settings.bankrollStart;
   document.body.dataset.speed = prefs.speed || 'normal';
   $('show-count').checked = prefs.showCount !== false;
   $('show-coach').checked = prefs.showCoach !== false;
@@ -75,9 +91,10 @@ function boot() {
   $('tip69-btn').hidden = !prefs.tipped;
   fillSettingsForm();
   $('anim-speed').value = document.body.dataset.speed;
-    buildChart();
-    buildEv(game);
-    render();
+  spokenRound = game.roundsPlayed;
+  buildChart(chartFocus(game));
+  buildEv(game);
+  render();
 }
 
 function fillSettingsForm() {
@@ -192,6 +209,7 @@ function render() {
       ph.appendChild(box);
     });
   });
+  ph.classList.toggle('multi', ph.children.length > 1);
 
   $('rounds-line').textContent = game.roundsPlayed
     ? game.roundsPlayed + ' · ' + game.roundsWon + ' won'
@@ -249,12 +267,14 @@ function render() {
   $('two-spots').checked = game.twoSpots;
   $('new-shoe-btn').disabled = game.busy();
   $('two-spots').disabled = game.busy();
+  const applyBtn = document.querySelector('#settings-form button[type="submit"]');
+  if (applyBtn) applyBtn.disabled = game.busy();
 }
 
-function chip(text, aria, fn) {
+function chip(text, aria, fn, wide) {
   const b = document.createElement('button');
   b.type = 'button';
-  b.className = 'chip';
+  b.className = 'chip' + (wide ? ' wide' : '');
   b.textContent = text;
   b.setAttribute('aria-label', aria);
   b.addEventListener('click', fn);
@@ -273,12 +293,10 @@ function renderBets() {
     row.className = 'bet-row';
     const who = n === 1 ? 'bet' : 'spot ' + (i + 1);
     const units = game.nextBets[i] || 1;
-    if (n > 1) {
-      const name = document.createElement('span');
-      name.className = 'spot-name';
-      name.textContent = 'S' + (i + 1);
-      row.appendChild(name);
-    }
+    const name = document.createElement('span');
+    name.className = 'spot-name';
+    name.textContent = n === 1 ? 'Bet' : 'S' + (i + 1);
+    row.appendChild(name);
     const amt = document.createElement('strong');
     amt.className = 'bet-amt';
     amt.textContent = String(units);
@@ -287,8 +305,14 @@ function renderBets() {
     row.append(
       chip('−', 'Decrease ' + who + ' by 1', () => { game.nudgeBet(i, -1); saveStore(); render(); }),
       amt,
-      chip('1', 'Add 1 to ' + who, () => { game.nudgeBet(i, 1); saveStore(); render(); }),
-      chip('5', 'Add 5 to ' + who, () => { game.nudgeBet(i, 5); saveStore(); render(); })
+      chip('+1', 'Add 1 to ' + who, () => { game.nudgeBet(i, 1); saveStore(); render(); }, true),
+      chip('+5', 'Add 5 to ' + who, () => { game.nudgeBet(i, 5); saveStore(); render(); }, true),
+      chip('Max', 'Bet the maximum on ' + who, () => {
+        game.followCount = false;
+        game.setBet(i, game.settings.maxBet);
+        saveStore();
+        render();
+      }, true)
     );
     wrap.appendChild(row);
   }
@@ -350,15 +374,20 @@ function onDeal() {
   render();
 }
 
+function overlaysOpen() {
+  return !$('menu').hidden || $('strategy-modal').classList.contains('show');
+}
+
 function onKey(e) {
   if (e.repeat) return;
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
   if (e.key === 'Escape') {
-    if (!$('menu').hidden) closeMenu();
-    else closeChart();
+    if ($('strategy-modal').classList.contains('show')) closeChart();
+    else if (!$('menu').hidden) closeMenu();
     return;
   }
+  if (overlaysOpen() || tag === 'button') return;
   const k = e.key.toLowerCase();
   if (k === ' ' || e.code === 'Space') {
     e.preventDefault();
@@ -383,7 +412,20 @@ function showTab(name) {
   if (name === 'ev') buildEv(game);
 }
 
+function showChartSection(name) {
+  ['hard', 'soft', 'pairs'].forEach(id => {
+    const pane = $('chart-' + id);
+    if (pane) pane.hidden = id !== name;
+    const tab = $('chart-tab-' + id);
+    if (tab) tab.setAttribute('aria-selected', id === name ? 'true' : 'false');
+  });
+}
+
 function openChart() {
+  closeMenu();
+  const focus = chartFocus(game);
+  buildChart(focus);
+  showChartSection(focus ? focus.section : 'hard');
   const modal = $('strategy-modal');
   modal.hidden = false;
   modal.classList.add('show');
@@ -400,6 +442,12 @@ function closeChart() {
 
 function applySettings(e) {
   e.preventDefault();
+  const box = $('settings-errors');
+  if (game.busy()) {
+    box.hidden = false;
+    box.textContent = 'Finish the hand before changing the rules.';
+    return;
+  }
   const raw = {
     numDecks: $('num-decks').value,
     penetration: $('penetration').value,
@@ -408,7 +456,6 @@ function applySettings(e) {
     bankrollStart: $('bankroll-start').value
   };
   const result = validateSettings(raw);
-  const box = $('settings-errors');
   if (!result.ok) {
     box.hidden = false;
     box.textContent = result.errors.join(' ');
@@ -525,6 +572,10 @@ $('new-shoe-btn').addEventListener('click', () => {
   render();
 });
 $('strategy-btn').addEventListener('click', openChart);
+$('chart-btn').addEventListener('click', openChart);
+['hard', 'soft', 'pairs'].forEach(id => {
+  $('chart-tab-' + id).addEventListener('click', () => showChartSection(id));
+});
 $('close-strategy').addEventListener('click', closeChart);
 $('strategy-modal').addEventListener('click', (e) => { if (e.target === $('strategy-modal')) closeChart(); });
 $('reset-btn').addEventListener('click', resetGame);

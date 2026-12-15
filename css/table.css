@@ -241,7 +241,7 @@
     .bet-rows { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .bet-rows[hidden] { display: none; }
     .bet-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
-    .spot-name { font-size: 0.75rem; font-weight: 800; color: var(--gold); width: 1.6rem; }
+    .spot-name { font-size: 0.75rem; font-weight: 800; color: var(--gold); min-width: 1.6rem; }
     .chip, #gear-btn {
       width: 44px;
       height: 44px;
@@ -254,11 +254,13 @@
       color: var(--ink);
       font-weight: 800;
     }
+    .chip.wide { width: auto; padding: 0 8px; border-radius: 22px; font-size: 0.85rem; }
     #gear-btn { border-radius: 10px; font-size: 1.2rem; }
     .bet-amt { min-width: 2.4rem; text-align: center; font-size: 1.05rem; font-weight: 800; color: #fff; }
     .dock-main { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
     .actions { display: flex; flex: 1 1 auto; gap: 6px; min-width: 0; }
-    .actions button, .menu-actions button, .panel > button, .sim-row button, .drawer-panel button {
+    .actions button, .menu-actions button, .panel > button, .sim-row button, .drawer-panel button,
+    #settings-form button, #close-strategy, #chart-btn {
       min-height: var(--tap);
       padding: 0 10px;
       border: 0;
@@ -268,10 +270,11 @@
       font-weight: 800;
     }
     .actions button { flex: 1 1 0; min-width: 0; }
-    .actions button:disabled, .menu-actions button:disabled {
+    .actions button:disabled, .menu-actions button:disabled, #settings-form button:disabled {
       background: #3a463e;
       color: #d5ddd6;
     }
+    #chart-btn { flex: 0 0 auto; }
     .check {
       display: flex;
       align-items: center;
@@ -311,11 +314,14 @@
       z-index: 40;
       padding: 10px;
     }
-    .modal.show { display: grid; place-items: center; }
+    .modal.show { display: flex; align-items: center; justify-content: center; }
     .modal-panel {
       width: min(960px, 100%);
+      height: min(92dvh, 920px);
       max-height: min(92dvh, 920px);
-      overflow: auto;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
       background: #102033;
       color: #f4f7fb;
       border: 2px solid var(--gold-btn);
@@ -334,14 +340,78 @@
       border-bottom: 1px solid #3d5270;
     }
     .modal-head h2 { margin: 0; font-size: 1rem; }
-    .modal-head button { min-height: var(--tap); }
-    .chart-scroll { overflow: auto; padding: 8px; }
-    .chart { font-size: 0.78rem; }
+    .chart-tools { flex: 0 0 auto; }
+    .chart-tabs { display: flex; gap: 6px; padding: 8px 8px 4px; }
+    .chart-tabs button {
+      flex: 1;
+      min-height: var(--tap);
+      border: 0;
+      border-radius: 8px;
+      background: #1a2c44;
+      color: #f4f7fb;
+      font-weight: 800;
+    }
+    .chart-tabs button[aria-selected="true"] { background: var(--gold-btn); color: var(--ink); }
+    .legend {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 0;
+      padding: 0 8px 6px;
+      font-size: 0.75rem;
+      color: #d5ddd6;
+    }
+    .legend .sw {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .legend .h { background: #1d4e34; }
+    .legend .s { background: #1a3a5c; }
+    .legend .d { background: #6a5420; }
+    .legend .p { background: #6a2a4a; }
+    .chart-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: hidden;
+      padding: 0 6px 6px;
+      display: flex;
+      flex-direction: column;
+    }
+    .chart-pane { display: none; flex: 1; min-height: 0; }
+    .chart-pane:not([hidden]) { display: flex; }
+    .chart { width: 100%; height: 100%; border-collapse: collapse; table-layout: fixed; }
+    .chart th, .chart td {
+      text-align: center;
+      padding: 0;
+      font-weight: 800;
+      font-size: clamp(0.62rem, 2.2vw, 0.85rem);
+      color: #f4f7fb;
+      border: 1px solid rgba(0,0,0,.28);
+    }
+    .chart thead th { position: sticky; top: 0; background: #1a2c44; z-index: 1; }
     .chart td.h { background: #1d4e34; }
     .chart td.s { background: #1a3a5c; }
     .chart td.d { background: #6a5420; }
     .chart td.p { background: #6a2a4a; }
-    .chart td:first-child, .chart th:first-child { position: sticky; left: 0; background: #1a2c44; }
+    .chart th:first-child, .chart td:first-child {
+      position: sticky;
+      left: 0;
+      background: #1a2c44;
+      z-index: 1;
+      width: 18%;
+    }
+    .chart thead th:first-child { z-index: 2; }
+    .chart tr.hotrow th, .chart tr.hotrow td { box-shadow: inset 0 0 0 2px #fff; }
+    .chart th.hotcol, .chart td.hotcol { box-shadow: inset 0 0 0 2px #f0d78c; }
+    .chart tr.hotrow td.hotcol { background: #fff3c4; color: #1a1408; }
+    .chart-note { margin: 0; padding: 0 10px 8px; }
     .note { color: var(--muted); font-size: 0.85rem; }
     .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     body[data-speed="fast"] { --anim: 70ms; }
@@ -373,7 +443,81 @@
       .card .corner { font-size: 0.95rem; }
       .card .big { font-size: 1.8rem; }
       .cards { min-height: 104px; }
-      .tip-row button { min-height: 36px; font-size: 0.85rem; }
+      .tip-row button { min-height: 44px; font-size: 0.85rem; }
+    }
+    .player-hands.multi { flex-wrap: nowrap; }
+    .player-hands.multi .hand { flex: 1 1 0; min-width: 0; }
+    @media (max-width: 700px) {
+      .player-hands.multi .card { width: 34px; height: 48px; }
+      .player-hands.multi .card .big { font-size: 0.85rem; }
+      .player-hands.multi .card .corner { font-size: 0.55rem; }
+      .player-hands.multi .meta, .player-hands.multi .total { font-size: 0.68rem; }
+      .modal { padding: 0; }
+      .modal-panel { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+      .chart-note { display: none; }
+    }
+    @media (max-height: 450px) and (orientation: landscape) {
+      header { display: flex; align-items: center; justify-content: center; padding: 0 8px; }
+      header h1 { font-size: 0.95rem; }
+      header p { display: none; }
+      nav button { min-height: 32px; font-size: 0.78rem; padding: 0 4px; }
+      .stage { padding: 4px; overflow: hidden; }
+      .felt {
+        min-height: 0;
+        height: 100%;
+        display: grid;
+        grid-template-columns: 58px minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "sam dealer hands"
+          "sam hud hands";
+        gap: 4px;
+        padding: 4px;
+        border-width: 4px;
+        overflow: hidden;
+      }
+      .top { display: contents; }
+      .sam-col { grid-area: sam; min-width: 0; overflow: hidden; }
+      .portrait-row { flex-direction: column; align-items: center; gap: 2px; }
+      .dealer-photo { width: 48px; height: 36px; }
+      .speech { display: none; }
+      .speech.show { display: block; font-size: 0.68rem; padding: 4px; max-height: 3.2em; overflow: hidden; }
+      .dealer-zone { grid-area: dealer; align-self: center; }
+      .dealer-zone h2 { font-size: 0.75rem; margin: 0; }
+      .hud {
+        grid-area: hud;
+        grid-template-columns: 1fr 1fr;
+        font-size: 0.68rem;
+        padding: 2px 4px;
+        align-self: end;
+      }
+      .play-area { grid-area: hands; align-self: center; min-width: 0; margin: 0; }
+      .player-hands { margin-top: 0; }
+      .card { width: 36px; height: 50px; }
+      .card .big { font-size: 0.9rem; }
+      .card .corner { font-size: 0.55rem; }
+      .cards { min-height: 0; }
+      .hand { padding: 3px; }
+      .hand .meta, .hand .total, #coach { font-size: 0.68rem; }
+      .notes, .notes p { margin: 0; }
+      .drawer { align-items: center; padding: 4px; }
+      .drawer-panel {
+        width: min(720px, 100%);
+        max-height: calc(100dvh - 8px);
+        border-radius: 12px;
+        border-bottom: 2px solid var(--gold-btn);
+      }
+      .menu-grid { display: grid; grid-template-columns: 1fr 1fr; padding: 2px 8px; }
+      .menu-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 4px 8px; }
+      .keys { display: none; }
+      .modal-head { padding: 2px 8px; }
+      .modal-head h2 { font-size: 0.85rem; }
+      .chart-tabs { padding: 4px 6px 2px; }
+      .legend { padding-bottom: 2px; }
+      .chart-note { display: none; }
+      .modal { padding: 0; }
+      .modal-panel { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
+      .chart th, .chart td { font-size: 0.62rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .card.pop { animation: none; }

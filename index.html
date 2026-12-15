@@ -111,6 +111,7 @@
       <div id="bet-rows" class="bet-rows"></div>
       <div class="dock-main">
         <div class="actions" id="actions"></div>
+        <button type="button" id="chart-btn">Strategy</button>
         <button type="button" id="gear-btn" aria-label="Open table menu" aria-expanded="false" aria-controls="menu">⚙</button>
       </div>
     </div>
@@ -145,11 +146,19 @@
   <div id="strategy-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="strategy-title" hidden>
     <div class="modal-panel">
       <div class="modal-head">
-        <h2 id="strategy-title">Basic strategy · hits soft 17 · double after split</h2>
+        <h2 id="strategy-title">Basic strategy</h2>
         <button type="button" id="close-strategy">Close</button>
       </div>
+      <div class="chart-tools">
+        <div class="chart-tabs" role="tablist" aria-label="Strategy sections">
+          <button type="button" id="chart-tab-hard" role="tab" aria-selected="true">Hard</button>
+          <button type="button" id="chart-tab-soft" role="tab" aria-selected="false">Soft</button>
+          <button type="button" id="chart-tab-pairs" role="tab" aria-selected="false">Pairs</button>
+        </div>
+        <p class="legend"><span class="sw h">H</span> hit <span class="sw s">S</span> stand <span class="sw d">D</span> double <span class="sw p">P</span> split</p>
+      </div>
       <div class="chart-scroll" id="strategy-chart"></div>
-      <p class="note" style="padding: 0 10px 10px;">H hit, S stand, D double, P split. If you cannot double, hit instead — except soft 18, which you stand against 2 through 6. Split aces receive one card and cannot be hit, doubled, or resplit. Up to four hands per spot. The old printed chart said “no DAS”; this one matches the table.</p>
+      <p class="note chart-note">Hits soft 17, double after split. If you cannot double, hit — except soft 18, which stands against 2 through 6. The highlighted row and column match the hand on the table.</p>
     </div>
   </div>
 
