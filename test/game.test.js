@@ -1,4 +1,5 @@
 import assert from 'assert';
+import fs from 'fs';
 import { Game, Hand, Card, handVerdict, nextWinStreak, hostessDue, syncHostessNote } from '../js/game.js';
 import { basicStrategy, handTotals, describeTotal, HILO } from '../js/count.js';
 import { validateSettings, clampSettings } from '../js/settings.js';
@@ -561,6 +562,11 @@ test('split and two-spot hands are labeled on their own', () => {
   const labeled = two.spots[0].hands[0];
   two.deal();
   assert.ok(!two.allHands().includes(labeled));
+});
+
+test('a hidden felt stays out of the way of the other tabs', () => {
+  const css = fs.readFileSync(new URL('../css/table.css', import.meta.url), 'utf8');
+  assert.match(css, /#panel-table\[hidden\],\s*#panel-ev\[hidden\],\s*#panel-rules\[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
 });
 
 test('a reset streak lets Bishop Dario visit the next third win', () => {
