@@ -592,16 +592,16 @@ th { background: #415a77; }
 }
 .card .corner-suit {
   position: absolute;
-  top: 20px;
-  left: 6px;
-  font-size: 0.8rem;
+  top: 4px;
+  left: 4px;
+  font-size: 0.65rem;
   z-index: 5;
 }
 .card .corner-suit-br {
   position: absolute;
-  bottom: 20px;
-  right: 6px;
-  font-size: 0.8rem;
+  bottom: 4px;
+  right: 4px;
+  font-size: 0.65rem;
   transform: rotate(180deg);
   z-index: 5;
 }
@@ -1135,7 +1135,7 @@ function buildCardContent(card) {
   } else if (rank === 'A') {
     html += `<span class="center-suit">${suit}</span>`;
   } else {
-    html += `<span class="center-rank" style="top:35%">${rank}</span><span class="center-suit" style="top:62%;font-size:1.4rem">${suit}</span>`;
+    html += `<span class="center-rank" style="top:30%;font-size:1.8rem">${rank}</span><span class="center-suit" style="top:68%;font-size:1.6rem">${suit}</span>`;
   }
   return html;
 }
