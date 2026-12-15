@@ -1,6 +1,6 @@
 import { money, clampSettings, validateSettings } from './settings.js';
 import { describeTotal, HILO } from './count.js';
-import { Game, handVerdict, Card } from './game.js';
+import { Game, handVerdict, Card, hostessDue } from './game.js';
 import { buildEv, runSim } from './analysis.js';
 import { buildChart, chartFocus } from './chart.js';
 import { QUOTES } from './dealer.js';
@@ -11,6 +11,20 @@ const $ = (id) => document.getElementById(id);
 
 let game;
 let sessionAnchor = 1000;
+let hostessNoted = 0;
+const BRI_LINES = [
+  'Three in a row? Need some help carrying those chips back to your cabin?',
+  'The casino is getting nervous, and I am getting curious. Want an escort upstairs?',
+  'That streak is warmer than the promenade at sunset. I can walk you to your cabin.',
+  'Keep this up and they will name a deck chair after you. I will save the one beside it.',
+  'I have seen a lot of winning streaks. Yours is the one I would stick around for.'
+];
+const SAM_ON_BRI = [
+  'Easy, Bishop Dario. This one is counting cards, not collecting cabin numbers.',
+  'She is trouble, sailor. The good kind. The shoe is still mine, though.',
+  'Cabin service can wait. You have a count to finish.',
+  'Bishop Dario likes a winner. I like a player who knows when to stand. Back to the table.'
+];
 let speechLock = null;
 let spokenRound = 0;
 let flirtDeck = [];
@@ -34,7 +48,8 @@ function saveStore() {
       speed: document.body.dataset.speed,
       twoSpots: game.twoSpots,
       followCount: game.followCount,
-      tipped: !$('tip69-btn').hidden
+      tipped: !$('tip69-btn').hidden,
+      hostess: $('hostess').checked
     },
     session: {
       bankroll: game.bankroll,
@@ -89,6 +104,8 @@ function boot() {
   $('follow-count').checked = game.followCount;
   $('two-spots').checked = game.twoSpots;
   $('tip69-btn').hidden = !prefs.tipped;
+  $('hostess').checked = prefs.hostess !== false;
+  hostessNoted = game.winStreak || 0;
   fillSettingsForm();
   $('anim-speed').value = document.body.dataset.speed;
   spokenRound = game.roundsPlayed;
@@ -404,6 +421,7 @@ function render() {
     photo.classList.add(game.outcome === 'lose' ? 'lose' : 'win');
   }
 
+  maybeBri();
   renderBets();
   renderActions();
   layoutForViewport();
@@ -547,8 +565,12 @@ function onDeal() {
   render();
 }
 
+function briOpen() {
+  return $('bri-modal').classList.contains('show');
+}
+
 function overlaysOpen() {
-  return !$('menu').hidden || $('strategy-modal').classList.contains('show');
+  return !$('menu').hidden || $('strategy-modal').classList.contains('show') || briOpen();
 }
 
 function onKey(e) {
@@ -556,7 +578,8 @@ function onKey(e) {
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
   if (e.key === 'Escape') {
-    if ($('strategy-modal').classList.contains('show')) closeChart();
+    if (briOpen()) closeBri();
+    else if ($('strategy-modal').classList.contains('show')) closeChart();
     else if (!$('menu').hidden) closeMenu();
     return;
   }
@@ -583,6 +606,34 @@ function showTab(name) {
   });
   $('dock').hidden = name !== 'table';
   if (name === 'ev') buildEv(game);
+}
+
+function maybeBri() {
+  if (!$('hostess').checked || game.state !== 'done') {
+    if (game.busy()) closeBri();
+    return;
+  }
+  if (!hostessDue(game.winStreak) || hostessNoted === game.winStreak) return;
+  if ($('strategy-modal').classList.contains('show')) return;
+  hostessNoted = game.winStreak;
+  openBri();
+}
+
+function openBri() {
+  const n = Math.max(0, Math.floor(game.winStreak / 3) - 1);
+  $('bri-line').textContent = BRI_LINES[n % BRI_LINES.length];
+  const modal = $('bri-modal');
+  modal.hidden = false;
+  modal.classList.add('show');
+  $('bri-keep').focus();
+}
+
+function closeBri() {
+  const modal = $('bri-modal');
+  if (!modal.classList.contains('show') && modal.hidden) return;
+  modal.classList.remove('show');
+  modal.hidden = true;
+  if (document.activeElement && modal.contains(document.activeElement)) document.activeElement.blur();
 }
 
 function showChartSection(name) {
@@ -760,6 +811,17 @@ $('follow-count').addEventListener('change', (e) => {
 });
 $('show-count').addEventListener('change', () => { saveStore(); render(); });
 $('show-coach').addEventListener('change', () => { saveStore(); render(); });
+$('hostess').addEventListener('change', () => {
+  if (!$('hostess').checked) closeBri();
+  saveStore();
+});
+$('bri-keep').addEventListener('click', closeBri);
+$('bri-accept').addEventListener('click', () => {
+  closeBri();
+  speechLock = 'bri';
+  showSpeech(SAM_ON_BRI[Math.floor(Math.random() * SAM_ON_BRI.length)]);
+});
+$('bri-modal').addEventListener('click', (e) => { if (e.target === $('bri-modal')) closeBri(); });
 function openMenu() {
   $('menu').hidden = false;
   $('gear-btn').setAttribute('aria-expanded', 'true');
