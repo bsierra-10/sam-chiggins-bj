@@ -937,6 +937,26 @@ th { background: #415a77; }
 .card[data-rank="10"] .pip:nth-child(11) { bottom: 28%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
 .card[data-rank="10"] .pip:nth-child(12) { bottom: 12%; left: 22%; transform: rotate(180deg); }
 .card[data-rank="10"] .pip:nth-child(13) { bottom: 12%; right: 22%; transform: rotate(180deg); }
+
+@media (max-width: 900px) {
+  main { max-width: 100%; padding: 0 0.5rem; }
+  .casino-table { padding: 1rem; border-width: 8px; }
+  .dealer-section { flex-direction: column; align-items: center; gap: 1rem; }
+  .dealer-photo { width: 220px !important; height: 170px !important; max-width: 220px !important; max-height: 170px !important; }
+  .info-bar { font-size: 0.95rem; padding: 0.6rem; }
+  .info-highlight { font-size: 1.1rem; }
+  .card { width: 64px; height: 92px; }
+  .controls { gap: 0.3rem; }
+  .controls button, .secondary-controls button { padding: 0.45rem 0.8rem; font-size: 0.85rem; }
+}
+@media (max-width: 600px) {
+  header h1 { font-size: 1.3rem; }
+  .dealer-photo { width: 180px !important; height: 140px !important; max-width: 180px !important; max-height: 140px !important; }
+  .card { width: 52px; height: 76px; font-size: 0.85rem; }
+  .info-bar { width: 100%; }
+  .speech-bubble { width: 200px; font-size: 0.8rem; }
+  nav button { padding: 0.5rem; font-size: 0.9rem; }
+}
 </style>
 </head>
 <body>
