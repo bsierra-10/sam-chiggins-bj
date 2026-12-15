@@ -83,6 +83,19 @@ class Hand {
   }
 }
 
+/* A push keeps the streak where it is. A win (round net above zero, including
+   blackjack) adds one. A loss resets it. Bishop Dario appears at 3, 6, 9, and so on. */
+function nextWinStreak(streak, roundNet) {
+  const n = streak || 0;
+  if (roundNet > 0) return n + 1;
+  if (roundNet < 0) return 0;
+  return n;
+}
+
+function hostessDue(streak) {
+  return streak >= 3 && streak % 3 === 0;
+}
+
 function handVerdict(hand) {
   if (!hand) return null;
   const profit = hand.result || 0;
@@ -106,6 +119,7 @@ class Game {
     this.roundsPlayed = 0;
     this.roundsWon = 0;
     this.handsWon = 0;
+    this.winStreak = 0;
     this.tips = 0;
     this.twoSpots = false;
     this.followCount = true;
@@ -563,6 +577,7 @@ class Game {
     if (!this.holeCounted && this.dealer.cards[1]) this.unseenDiscards += 1;
     round = money(round);
     this.roundNet = round;
+    this.winStreak = nextWinStreak(this.winStreak, round);
     if (round > 0) {
       this.roundsWon += 1;
       this.outcome = 'win';
@@ -604,6 +619,7 @@ class Game {
       roundsPlayed: this.roundsPlayed,
       roundsWon: this.roundsWon,
       handsWon: this.handsWon,
+      winStreak: this.winStreak,
       tips: this.tips,
       twoSpots: this.twoSpots,
       followCount: this.followCount,
@@ -652,6 +668,7 @@ class Game {
     g.roundsPlayed = raw.roundsPlayed || 0;
     g.roundsWon = raw.roundsWon || 0;
     g.handsWon = raw.handsWon || 0;
+    g.winStreak = raw.winStreak || 0;
     g.tips = raw.tips || 0;
     g.twoSpots = !!raw.twoSpots;
     g.followCount = raw.followCount !== false;
@@ -673,4 +690,4 @@ class Game {
     return g;
   }
 }
-export { SUITS, RANKS, Card, Shoe, Hand, Game, handVerdict };
+export { SUITS, RANKS, Card, Shoe, Hand, Game, handVerdict, nextWinStreak, hostessDue };

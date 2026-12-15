@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { Game, Hand, Card, handVerdict } from '../js/game.js';
+import { Game, Hand, Card, handVerdict, nextWinStreak, hostessDue } from '../js/game.js';
 import { basicStrategy, handTotals, describeTotal, HILO } from '../js/count.js';
 import { validateSettings, clampSettings } from '../js/settings.js';
 import { simulate, autoPlay } from '../js/analysis.js';
@@ -561,6 +561,32 @@ test('split and two-spot hands are labeled on their own', () => {
   const labeled = two.spots[0].hands[0];
   two.deal();
   assert.ok(!two.allHands().includes(labeled));
+});
+
+test('win streak: push holds, loss resets, hostess at every third win', () => {
+  let streak = 0;
+  streak = nextWinStreak(streak, 15);
+  streak = nextWinStreak(streak, 10);
+  assert.strictEqual(streak, 2);
+  assert.strictEqual(hostessDue(streak), false);
+  streak = nextWinStreak(streak, 0);
+  assert.strictEqual(streak, 2);
+  streak = nextWinStreak(streak, 5);
+  assert.strictEqual(streak, 3);
+  assert.strictEqual(hostessDue(streak), true);
+  streak = nextWinStreak(streak, -10);
+  assert.strictEqual(streak, 0);
+  assert.strictEqual(hostessDue(streak), false);
+  streak = nextWinStreak(streak, 15);
+  streak = nextWinStreak(streak, 15);
+  streak = nextWinStreak(streak, 15);
+  streak = nextWinStreak(streak, 15);
+  streak = nextWinStreak(streak, 15);
+  streak = nextWinStreak(streak, 15);
+  assert.strictEqual(streak, 6);
+  assert.strictEqual(hostessDue(streak), true);
+  assert.strictEqual(hostessDue(4), false);
+  assert.strictEqual(hostessDue(9), true);
 });
 
 console.log(process.exitCode ? 'failed' : ('ok ' + passed));

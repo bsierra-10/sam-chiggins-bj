@@ -173,6 +173,7 @@
         <label class="check"><input type="checkbox" id="follow-count" checked aria-label="Bet the true count automatically"> Auto bet</label>
         <label class="check"><input type="checkbox" id="show-count" checked aria-label="Show the Hi-Lo count"> Show count</label>
         <label class="check"><input type="checkbox" id="show-coach" checked aria-label="Show basic strategy hints"> Strategy coach</label>
+        <label class="check"><input type="checkbox" id="hostess" checked aria-label="Bishop Dario interruptions"> Bishop Dario interruptions</label>
       </div>
       <p class="menu-note">Count bet <strong id="count-bet">1</strong></p>
       <div class="menu-actions">
@@ -217,6 +218,20 @@
       </div>
       <div class="chart-scroll" id="strategy-chart"></div>
       <p class="note chart-note">Hits soft 17, double after split. If you cannot double, hit — except soft 18, which stands against 2 through 6. The highlighted row and column match the hand on the table.</p>
+    </div>
+  </div>
+
+  <div id="bri-modal" class="modal bri-modal" hidden>
+    <div class="bri-card" role="dialog" aria-modal="true" aria-labelledby="bri-title">
+      <img id="bri-photo" src="assets/bri.jpg" alt="Bishop Dario, the cruise hostess">
+      <div class="bri-copy">
+        <h2 id="bri-title">Bishop Dario</h2>
+        <p id="bri-line"></p>
+        <div class="bri-actions">
+          <button type="button" id="bri-keep">Keep playing</button>
+          <button type="button" id="bri-accept">Walk me up</button>
+        </div>
+      </div>
     </div>
   </div>
 
