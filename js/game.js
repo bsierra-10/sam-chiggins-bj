@@ -508,10 +508,9 @@ class Game {
 
   finishPlayer() {
     const live = this.allHands().some(hand => !hand.isBust() && !hand.isBlackjack());
-    const allBust = this.allHands().length > 0 && this.allHands().every(hand => hand.isBust());
     if (live) this.playDealer();
     else {
-      if (allBust) this.revealHole();
+      this.revealHole();
       this.resolveRound();
     }
   }
@@ -558,6 +557,107 @@ class Game {
     else this.outcome = 'push';
     this.state = 'done';
     this.phaseMessage = '';
+  }
+
+  toSnapshot() {
+    const pack = h => ({
+      cards: h.cards.map(c => [c.rank, c.suit]),
+      bet: h.bet,
+      spotIndex: h.spotIndex,
+      doubled: h.doubled,
+      stood: h.stood,
+      fromSplit: h.fromSplit,
+      splitAces: h.splitAces,
+      done: h.done,
+      settled: h.settled,
+      result: h.result,
+      insuranceResult: h.insuranceResult,
+      insuranceStake: h.insuranceStake
+    });
+    return {
+      settings: this.settings,
+      shoe: {
+        numDecks: this.shoe.numDecks,
+        penetration: this.shoe.penetration,
+        cutRemaining: this.shoe.cutRemaining,
+        pastCut: this.shoe.pastCut,
+        reshuffles: this.shoe.reshuffles,
+        emergencies: this.shoe.emergencies,
+        cards: this.shoe.cards.map(c => [c.rank, c.suit])
+      },
+      runningCount: this.runningCount,
+      unseenDiscards: this.unseenDiscards,
+      bankroll: this.bankroll,
+      roundsPlayed: this.roundsPlayed,
+      roundsWon: this.roundsWon,
+      handsWon: this.handsWon,
+      tips: this.tips,
+      twoSpots: this.twoSpots,
+      followCount: this.followCount,
+      nextBets: this.nextBets.slice(),
+      lastCommitted: this.lastCommitted ? this.lastCommitted.slice() : null,
+      state: this.state,
+      holeCounted: this.holeCounted,
+      coach: this.coach,
+      roundNet: this.roundNet,
+      outcome: this.outcome,
+      phaseMessage: this.phaseMessage,
+      queueIndex: this.queueIndex,
+      spots: this.spots.map(s => ({ bet: s.bet, hands: s.hands.map(pack) })),
+      dealer: pack(this.dealer)
+    };
+  }
+
+  static fromSnapshot(raw) {
+    if (!raw || !raw.shoe || !Array.isArray(raw.shoe.cards)) return null;
+    const g = new Game(raw.settings);
+    const s = raw.shoe;
+    g.shoe.numDecks = s.numDecks;
+    g.shoe.penetration = s.penetration;
+    g.shoe.cutRemaining = s.cutRemaining;
+    g.shoe.pastCut = !!s.pastCut;
+    g.shoe.reshuffles = s.reshuffles || 0;
+    g.shoe.emergencies = s.emergencies || 0;
+    g.shoe.cards = s.cards.map(([rank, suit]) => new Card(rank, suit));
+    const unpack = data => {
+      const h = new Hand(data.bet, data.spotIndex);
+      h.cards = (data.cards || []).map(([rank, suit]) => new Card(rank, suit));
+      h.doubled = !!data.doubled;
+      h.stood = !!data.stood;
+      h.fromSplit = !!data.fromSplit;
+      h.splitAces = !!data.splitAces;
+      h.done = !!data.done;
+      h.settled = !!data.settled;
+      h.result = data.result || '';
+      h.insuranceResult = data.insuranceResult || 0;
+      h.insuranceStake = data.insuranceStake || 0;
+      return h;
+    };
+    g.runningCount = raw.runningCount || 0;
+    g.unseenDiscards = raw.unseenDiscards || 0;
+    g.bankroll = raw.bankroll;
+    g.roundsPlayed = raw.roundsPlayed || 0;
+    g.roundsWon = raw.roundsWon || 0;
+    g.handsWon = raw.handsWon || 0;
+    g.tips = raw.tips || 0;
+    g.twoSpots = !!raw.twoSpots;
+    g.followCount = raw.followCount !== false;
+    g.nextBets = Array.isArray(raw.nextBets) ? raw.nextBets.slice() : [1, 1];
+    g.lastCommitted = Array.isArray(raw.lastCommitted) ? raw.lastCommitted.slice() : null;
+    g.state = raw.state || 'idle';
+    g.holeCounted = !!raw.holeCounted;
+    g.coach = raw.coach || null;
+    g.roundNet = raw.roundNet;
+    g.outcome = raw.outcome || '';
+    g.phaseMessage = raw.phaseMessage || '';
+    g.spots = (raw.spots || []).map(spot => ({
+      bet: spot.bet,
+      hands: (spot.hands || []).map(unpack)
+    }));
+    g.dealer = raw.dealer ? unpack(raw.dealer) : new Hand(0, -1);
+    g.playQueue = g.allHands();
+    g.queueIndex = raw.queueIndex || 0;
+    return g;
   }
 }
 export { SUITS, RANKS, Card, Shoe, Hand, Game };

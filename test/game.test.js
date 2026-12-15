@@ -185,7 +185,9 @@ test('finding 2: player blackjack is paid after declining insurance vs an ace', 
   assert.strictEqual(g.hit(), false);
   assert.strictEqual(g.currentHand(), null);
   assert.strictEqual(g.spots[0].hands[0].cards.length, 2);
-  assert.strictEqual(g.holeCounted, false);
+  assert.strictEqual(g.dealer.cards[1].rank, '9');
+  assert.strictEqual(g.holeCounted, true);
+  assert.strictEqual(g.unseenDiscards, 0);
   assert.strictEqual(g.runningCount, -3);
 });
 
@@ -435,11 +437,73 @@ test('player blackjack against a ten is paid before any decision', () => {
   assert.strictEqual(g.state, 'done');
   assert.strictEqual(g.roundNet, 15);
   assert.strictEqual(g.bankroll, 115);
-  assert.strictEqual(g.holeCounted, false);
-  assert.strictEqual(g.unseenDiscards, 1);
-  const tcDecks = g.unseenCards() / 52;
-  assert.ok(Math.abs(g.unseenCards() - (g.shoe.cardsLeft() + 1)) < 0.001);
-  assert.ok(tcDecks > 0);
+  assert.strictEqual(g.dealer.cards[1].rank, '7');
+  assert.strictEqual(g.holeCounted, true);
+  assert.strictEqual(g.unseenDiscards, 0);
+  assert.ok(Math.abs(g.unseenCards() - g.shoe.cardsLeft()) < 0.001);
+});
+
+test('retest 4: a player bust reveals the hole and does not draw extra dealer cards', () => {
+  const g = scripted([['10', '♠'], ['6', '♥'], ['10', '♦'], ['5', '♣'], ['K', '♠']]);
+  g.deal();
+  assert.strictEqual(g.hit(), true);
+  assert.strictEqual(g.state, 'done');
+  assert.strictEqual(g.dealer.cards.map(c => c.rank).join(','), '6,5');
+  assert.strictEqual(g.holeCounted, true);
+  assert.strictEqual(g.unseenDiscards, 0);
+});
+
+test('retest 3: a mid-hand snapshot restores the wager and the cards', () => {
+  const g = scripted([['10', '♠'], ['8', '♥'], ['9', '♦'], ['10', '♣']]);
+  g.deal();
+  assert.strictEqual(g.state, 'player');
+  assert.strictEqual(g.bankroll, 90);
+  const g2 = Game.fromSnapshot(g.toSnapshot());
+  assert.strictEqual(g2.bankroll, 90);
+  assert.strictEqual(g2.state, 'player');
+  assert.strictEqual(g2.currentHand().total(), 19);
+  assert.strictEqual(g2.dealer.cards[0].rank, '8');
+  assert.strictEqual(g2.dealer.cards[1].rank, '10');
+  assert.strictEqual(g2.holeCounted, false);
+  assert.strictEqual(g2.stand(), true);
+  assert.strictEqual(g2.state, 'done');
+  assert.strictEqual(g2.bankroll, 110);
+  assert.strictEqual(g2.holeCounted, true);
+});
+
+test('retest 3: a split hand restores and can be finished', () => {
+  const g = scripted([
+    ['8', '♠'], ['6', '♥'], ['8', '♦'], ['5', '♣'],
+    ['3', '♠'], ['2', '♥'], ['9', '♦'], ['4', '♣']
+  ]);
+  g.deal();
+  assert.strictEqual(g.split(), true);
+  const g2 = Game.fromSnapshot(g.toSnapshot());
+  assert.strictEqual(g2.spots[0].hands.length, 2);
+  assert.strictEqual(g2.bankroll, g.bankroll);
+  assert.strictEqual(g2.currentHand().cards.map(c => c.rank).join(','), '8,3');
+  assert.strictEqual(g2.stand(), true);
+  assert.strictEqual(g2.stand(), true);
+  assert.strictEqual(g2.state, 'done');
+});
+
+test('retest 8: restoring a finished shoe keeps the count and the remaining cards', () => {
+  const g = scripted([['10', '♠'], ['10', '♥'], ['7', '♦'], ['7', '♣'], ['4', '♠'], ['5', '♥']]);
+  g.deal();
+  g.stand();
+  assert.strictEqual(g.state, 'done');
+  const left = g.shoe.cardsLeft();
+  const rc = g.runningCount;
+  const next = g.shoe.cards[g.shoe.cards.length - 1].rank;
+  const g2 = Game.fromSnapshot(g.toSnapshot());
+  assert.strictEqual(g2.state, 'done');
+  assert.strictEqual(g2.runningCount, rc);
+  assert.strictEqual(g2.shoe.cardsLeft(), left);
+  assert.strictEqual(g2.shoe.reshuffles, g.shoe.reshuffles);
+  assert.strictEqual(g2.shoe.cards[g2.shoe.cards.length - 1].rank, next);
+  assert.strictEqual(g2.newShoe(), true);
+  assert.strictEqual(g2.runningCount, 0);
+  assert.ok(g2.shoe.cardsLeft() > left);
 });
 
 console.log(process.exitCode ? 'failed' : ('ok ' + passed));
