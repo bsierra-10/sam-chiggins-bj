@@ -136,6 +136,9 @@
   }
 
   function render() {
+    const notes = document.querySelector('.notes');
+    const parked = $('coach');
+    if (parked && notes && parked.parentElement !== notes) notes.appendChild(parked);
     syncBetsFromCount();
     const hideCount = !$('show-count').checked;
     document.querySelectorAll('.hideable').forEach(el => { el.hidden = hideCount; });
@@ -176,31 +179,29 @@
         hand.cards.forEach(card => cards.appendChild(cardEl(card, false)));
         const total = document.createElement('div');
         total.className = 'total';
-        total.textContent = BJ.describeTotal(hand.cards, hand.fromSplit) + (hand.doubled ? ' doubled' : '');
+        let line = BJ.describeTotal(hand.cards, hand.fromSplit) + (hand.doubled ? ' · doubled' : '');
+        if (game.state === 'done' && hand.settled) {
+          const r = hand.result || 0;
+          const word = r > 0 ? 'Win ' : r < 0 ? 'Lose ' : 'Push ';
+          line += ' · ' + word + (r > 0 ? '+' : '') + moneyText(r);
+          if (hand.insuranceResult) line += ' · insurance ' + (hand.insuranceResult > 0 ? '+' : '') + moneyText(hand.insuranceResult);
+        }
+        total.textContent = line;
         box.append(meta, cards, total);
         ph.appendChild(box);
       });
     });
 
-    const onTable = game.spots.reduce((sum, spot) => sum + spot.hands.reduce((s, h) => s + (h.settled ? 0 : h.bet), 0), 0);
-    if (game.busy()) $('this-bet').textContent = moneyText(onTable) + ' on the felt';
-    else {
-      const n = game.twoSpots ? 2 : 1;
-      const next = game.nextBets.slice(0, n).reduce((a, b) => a + b, 0);
-      $('this-bet').textContent = 'next ' + moneyText(next);
-    }
+    $('rounds-line').textContent = game.roundsPlayed
+      ? game.roundsPlayed + ' · ' + game.roundsWon + ' won'
+      : '0';
 
     const result = $('hand-result');
     if (game.state === 'done' && game.roundNet != null) {
       const net = game.roundNet;
-      result.textContent = 'This hand: ' + (net > 0 ? '+' : '') + moneyText(net) +
-        ' · Rounds ' + game.roundsPlayed + ', rounds won ' + game.roundsWon + ', hands won ' + game.handsWon;
-    } else if (game.state === 'insurance') {
-      result.textContent = 'Insurance is offered. Cost ' + moneyText(game.insuranceCost()) + '.';
+      result.textContent = 'Round ' + (net > 0 ? '+' : '') + moneyText(net);
     } else {
-      result.textContent = game.roundsPlayed
-        ? 'Rounds ' + game.roundsPlayed + ', rounds won ' + game.roundsWon + ', hands won ' + game.handsWon
-        : '';
+      result.textContent = '';
     }
 
     const coach = $('coach');
@@ -226,6 +227,9 @@
       coach.textContent = '';
       coach.className = '';
     }
+    const activeBox = document.querySelector('.hand.active');
+    if (activeBox && coach.textContent && game.state === 'player') activeBox.appendChild(coach);
+    else document.querySelector('.notes').appendChild(coach);
 
     if (game.state === 'done' && spokenRound !== game.roundsPlayed && speechLock !== 'tip') {
       spokenRound = game.roundsPlayed;
@@ -246,39 +250,44 @@
     $('two-spots').disabled = game.busy();
   }
 
+  function chip(text, aria, fn) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = text;
+    b.setAttribute('aria-label', aria);
+    b.addEventListener('click', fn);
+    return b;
+  }
+
   function renderBets() {
     const wrap = $('bet-rows');
+    const betting = !game.busy();
+    wrap.hidden = !betting;
     wrap.innerHTML = '';
+    if (!betting) return;
     const n = game.twoSpots ? 2 : 1;
     for (let i = 0; i < n; i++) {
       const row = document.createElement('div');
       row.className = 'bet-row';
-      const label = document.createElement('span');
-      label.textContent = n === 1 ? 'Bet' : 'Spot ' + (i + 1);
+      const who = n === 1 ? 'bet' : 'spot ' + (i + 1);
+      const units = game.nextBets[i] || 1;
+      if (n > 1) {
+        const name = document.createElement('span');
+        name.className = 'spot-name';
+        name.textContent = 'S' + (i + 1);
+        row.appendChild(name);
+      }
       const amt = document.createElement('strong');
       amt.className = 'bet-amt';
-      amt.textContent = moneyText(game.nextBets[i] || 1);
-      function btn(text, aria, fn) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = text;
-        b.setAttribute('aria-label', aria);
-        b.addEventListener('click', fn);
-        return b;
-      }
+      amt.textContent = String(units);
+      amt.title = moneyText(units);
+      amt.setAttribute('aria-label', who + ' ' + moneyText(units));
       row.append(
-        label,
-        btn('−', 'Decrease ' + label.textContent, () => { game.nudgeBet(i, -1); saveStore(); render(); }),
+        chip('−', 'Decrease ' + who + ' by 1', () => { game.nudgeBet(i, -1); saveStore(); render(); }),
         amt,
-        btn('+', 'Increase ' + label.textContent, () => { game.nudgeBet(i, 1); saveStore(); render(); }),
-        btn('+5', 'Add 5 units to ' + label.textContent, () => { game.nudgeBet(i, 5); saveStore(); render(); }),
-        btn('Clear', 'Clear ' + label.textContent + ' to the minimum', () => { game.clearBet(i); saveStore(); render(); }),
-        btn('Max', 'Bet the table maximum on ' + label.textContent, () => {
-          game.followCount = false;
-          game.setBet(i, game.settings.maxBet);
-          saveStore();
-          render();
-        })
+        chip('1', 'Add 1 to ' + who, () => { game.nudgeBet(i, 1); saveStore(); render(); }),
+        chip('5', 'Add 5 to ' + who, () => { game.nudgeBet(i, 5); saveStore(); render(); })
       );
       wrap.appendChild(row);
     }
@@ -300,14 +309,18 @@
     }
     if (game.state === 'insurance') {
       const allBj = game.allHands().every(h => h.isBlackjack());
-      btn('insure-btn', allBj ? 'Even money' : 'Insurance', 'I', game.canAffordInsurance(), () => act(() => game.takeInsurance()));
+      const cost = moneyText(game.insuranceCost()).replace(/ \(.*/, '');
+      if (game.canAffordInsurance()) {
+        btn('insure-btn', (allBj ? 'Even money' : 'Insurance') + ' ' + cost, 'I', true, () => act(() => game.takeInsurance()));
+      }
       btn('no-insure-btn', 'No insurance', 'N', true, () => act(() => game.declineInsurance()));
+    } else if (game.busy()) {
+      if (game.canHit()) btn('hit-btn', 'Hit', 'H', true, () => act(() => game.hit()));
+      if (game.currentHand()) btn('stand-btn', 'Stand', 'S', true, () => act(() => game.stand()));
+      if (game.canDouble()) btn('double-btn', 'Double', 'D', true, () => act(() => game.double()));
+      if (game.canSplit()) btn('split-btn', 'Split', 'P', true, () => act(() => game.split()));
     } else {
-      btn('deal-btn', 'Deal', 'Space', !game.busy(), onDeal);
-      btn('hit-btn', 'Hit', 'H', game.canHit(), () => act(() => game.hit()));
-      btn('stand-btn', 'Stand', 'S', !!game.currentHand(), () => act(() => game.stand()));
-      btn('double-btn', 'Double', 'D', game.canDouble(), () => act(() => game.double()));
-      btn('split-btn', 'Split', 'P', game.canSplit(), () => act(() => game.split()));
+      btn('deal-btn', 'Deal', 'Space', true, onDeal);
     }
   }
 
@@ -340,7 +353,11 @@
     if (e.repeat) return;
     const tag = (e.target && e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
-    if (e.key === 'Escape') { closeChart(); return; }
+    if (e.key === 'Escape') {
+      if (!$('menu').hidden) closeMenu();
+      else closeChart();
+      return;
+    }
     const k = e.key.toLowerCase();
     if (k === ' ' || e.code === 'Space') {
       e.preventDefault();
@@ -553,6 +570,25 @@
   });
   $('show-count').addEventListener('change', () => { saveStore(); render(); });
   $('show-coach').addEventListener('change', () => { saveStore(); render(); });
+  function openMenu() {
+    $('menu').hidden = false;
+    $('gear-btn').setAttribute('aria-expanded', 'true');
+    $('close-menu').focus();
+  }
+  function closeMenu() {
+    if ($('menu').hidden) return;
+    $('menu').hidden = true;
+    $('gear-btn').setAttribute('aria-expanded', 'false');
+  }
+  $('gear-btn').addEventListener('click', () => { if ($('menu').hidden) openMenu(); else closeMenu(); });
+  $('close-menu').addEventListener('click', closeMenu);
+  $('menu').addEventListener('click', (e) => { if (e.target === $('menu')) closeMenu(); });
+  $('clear-bet-btn').addEventListener('click', () => {
+    game.clearBet(0);
+    if (game.twoSpots) game.clearBet(1);
+    saveStore();
+    render();
+  });
   $('count-bet-btn').addEventListener('click', () => { game.useCountBet(); saveStore(); render(); });
   $('rebet-btn').addEventListener('click', () => { if (game.rebet()) { saveStore(); render(); } });
   $('new-shoe-btn').addEventListener('click', () => {
