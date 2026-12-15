@@ -977,12 +977,12 @@ th { background: #415a77; }
             <button id="deal-btn">Deal</button>
             <button id="hit-btn" disabled>Hit</button>
             <button id="stand-btn" disabled>Stand</button>
-            <button id="double-btn" disabled>Double</button>
-            <button id="split-btn" disabled>Split</button>
+            <button id="double-btn" style="display:none">Double</button>
+            <button id="split-btn" style="display:none">Split</button>
           </div>
           <div class="controls secondary-controls">
-            <button id="insurance-btn" disabled>Insurance</button>
-            <button id="no-insurance-btn" disabled>No Insurance</button>
+            <button id="insurance-btn" style="display:none">Insurance</button>
+            <button id="no-insurance-btn" style="display:none">No Insurance</button>
             <button id="new-shoe-btn">New Shoe</button>
             <button id="reset-btn" type="button" onclick="resetGame()">Reset</button>
             <button id="strategy-btn">Strategy</button>
@@ -1423,10 +1423,12 @@ function updateUI() {
   const insurance = game.state === 'insurance';
   document.getElementById('hit-btn').disabled = !playing;
   document.getElementById('stand-btn').disabled = !playing;
-  document.getElementById('double-btn').disabled = !playing || !game.currentHand()?.canDouble();
-  document.getElementById('split-btn').disabled = !playing || !game.canSplit();
-  document.getElementById('insurance-btn').disabled = !insurance;
-  document.getElementById('no-insurance-btn').disabled = !insurance;
+  const canDouble = playing && game.currentHand()?.canDouble();
+  const canSplit = playing && game.canSplit();
+  document.getElementById('double-btn').style.display = canDouble ? '' : 'none';
+  document.getElementById('split-btn').style.display = canSplit ? '' : 'none';
+  document.getElementById('insurance-btn').style.display = insurance ? '' : 'none';
+  document.getElementById('no-insurance-btn').style.display = insurance ? '' : 'none';
   document.getElementById('deal-btn').disabled = playing || insurance;
 
   document.getElementById('feedback').textContent = game.lastFeedback || '';
