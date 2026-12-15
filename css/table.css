@@ -172,6 +172,7 @@
       box-shadow: 0 3px 10px rgba(0,0,0,.28);
     }
     .speech.show { display: block; }
+    body.speech-over-chart .speech.show { z-index: 45; }
     .speech::before {
       content: "";
       position: absolute;
@@ -363,6 +364,17 @@
       padding: 10px;
     }
     .modal.show { display: flex; align-items: center; justify-content: center; }
+    .modal.chart-below-speech.show {
+      align-items: stretch;
+      justify-content: center;
+      padding-top: 8px;
+      background: rgba(0,0,0,.55);
+    }
+    .modal.chart-below-speech .modal-panel {
+      height: 100%;
+      max-height: 100%;
+      width: min(960px, 100%);
+    }
     .modal-panel {
       width: min(960px, 100%);
       height: min(92dvh, 920px);

@@ -694,15 +694,32 @@ function fillSituation() {
 }
 
 function placeChartSheet() {
-  const panel = document.querySelector('#strategy-modal .modal-panel');
+  const modal = $('strategy-modal');
+  const panel = modal.querySelector('.modal-panel');
   panel.style.height = '';
+  panel.style.maxHeight = '';
+  modal.style.top = '';
+  modal.classList.remove('chart-below-speech');
+  document.body.classList.remove('speech-over-chart');
   const phone = window.matchMedia('(max-width: 700px), (max-height: 450px) and (orientation: landscape)').matches;
-  if (!phone) return;
+  const speech = $('speech');
+  const shown = speech.classList.contains('show');
+  if (!phone && shown) {
+    const bottom = Math.ceil(speech.getBoundingClientRect().bottom);
+    modal.classList.add('chart-below-speech');
+    modal.style.top = (bottom + 8) + 'px';
+    return;
+  }
   const hands = $('player-hands').getBoundingClientRect();
   const dealer = $('dealer-cards').getBoundingClientRect();
-  const bottom = Math.max(hands.height ? hands.bottom : 0, dealer.height ? dealer.bottom : 0);
-  const room = window.innerHeight - bottom - 8;
-  if (room >= 500) panel.style.height = Math.floor(room) + 'px';
+  const cardsBottom = Math.max(hands.height ? hands.bottom : 0, dealer.height ? dealer.bottom : 0);
+  const room = window.innerHeight - cardsBottom - 8;
+  if (phone && room >= 500) panel.style.height = Math.floor(room) + 'px';
+  if (!shown) return;
+  const sr = speech.getBoundingClientRect();
+  const pr = panel.getBoundingClientRect();
+  const hits = sr.height > 2 && sr.bottom > pr.top + 2 && sr.top < pr.bottom - 2 && sr.right > pr.left && sr.left < pr.right;
+  if (!hits) document.body.classList.add('speech-over-chart');
 }
 
 function openChart() {
@@ -714,17 +731,23 @@ function openChart() {
   const modal = $('strategy-modal');
   modal.hidden = false;
   modal.classList.add('show');
-  placeChartSheet();
   speechLock = 'chart';
   showSpeech(pick(QUOTES.STRATEGY_TEASES));
+  placeChartSheet();
   $('close-strategy').focus();
 }
 function closeChart() {
   const modal = $('strategy-modal');
   modal.classList.remove('show');
+  modal.classList.remove('chart-below-speech');
   modal.hidden = true;
+  modal.style.top = '';
+  document.body.classList.remove('speech-over-chart');
   const panel = modal.querySelector('.modal-panel');
-  if (panel) panel.style.height = '';
+  if (panel) {
+    panel.style.height = '';
+    panel.style.maxHeight = '';
+  }
   if (speechLock === 'chart') speechLock = null;
 }
 
@@ -884,6 +907,9 @@ $('chart-btn').addEventListener('click', openChart);
 });
 $('close-strategy').addEventListener('click', closeChart);
 $('strategy-modal').addEventListener('click', (e) => { if (e.target === $('strategy-modal')) closeChart(); });
+window.addEventListener('resize', () => {
+  if ($('strategy-modal').classList.contains('show')) placeChartSheet();
+});
 $('reset-btn').addEventListener('click', resetGame);
 $('tip-btn').addEventListener('click', () => doTip(1));
 $('tip69-btn').addEventListener('click', () => doTip(69));
