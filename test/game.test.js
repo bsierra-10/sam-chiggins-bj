@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { Game, Hand, Card, handVerdict, nextWinStreak, hostessDue } from '../js/game.js';
+import { Game, Hand, Card, handVerdict, nextWinStreak, hostessDue, syncHostessNote } from '../js/game.js';
 import { basicStrategy, handTotals, describeTotal, HILO } from '../js/count.js';
 import { validateSettings, clampSettings } from '../js/settings.js';
 import { simulate, autoPlay } from '../js/analysis.js';
@@ -561,6 +561,20 @@ test('split and two-spot hands are labeled on their own', () => {
   const labeled = two.spots[0].hands[0];
   two.deal();
   assert.ok(!two.allHands().includes(labeled));
+});
+
+test('a reset streak lets Bishop Dario visit the next third win', () => {
+  assert.strictEqual(syncHostessNote(3, 3), 3);
+  assert.strictEqual(syncHostessNote(3, 0), 0);
+  let noted = syncHostessNote(3, 0);
+  let streak = 0;
+  streak = nextWinStreak(streak, 10);
+  streak = nextWinStreak(streak, 10);
+  streak = nextWinStreak(streak, 10);
+  noted = syncHostessNote(noted, streak);
+  assert.strictEqual(streak, 3);
+  assert.strictEqual(noted, 0);
+  assert.strictEqual(hostessDue(streak) && noted !== streak, true);
 });
 
 test('win streak: push holds, loss resets, hostess at every third win', () => {
