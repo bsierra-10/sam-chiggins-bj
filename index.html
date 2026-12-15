@@ -38,7 +38,10 @@
             <div id="dealer-cards" class="cards" aria-live="polite"></div>
           </div>
           <aside class="hud" id="count-panel" aria-label="Table stats">
-            <button type="button" id="count-toggle" class="count-toggle" aria-expanded="false">TC <strong id="tc-short">0</strong></button>
+            <button type="button" id="count-toggle" class="count-toggle" aria-expanded="false" aria-label="True count and running count">
+              <span class="count-line">TC <strong id="tc-short">0</strong></span>
+              <span class="count-line">RC <strong id="rc-short">0</strong></span>
+            </button>
             <div class="hud-line" id="stack-line"><span>Stack</span> <strong id="stack">0</strong></div>
             <div class="hud-line" id="session-line"><span>Session</span> <strong id="session">0</strong></div>
             <div class="hud-line hideable" id="true-line"><span>True</span> <strong id="true-count">0</strong></div>
@@ -50,6 +53,7 @@
         <div class="play-area">
           <div id="player-hands" class="player-hands"></div>
           <div id="felt-slot"></div>
+          <p id="felt-bet" class="felt-bet" hidden></p>
           <div class="notes">
             <p id="hand-result" role="status"></p>
             <p id="coach" role="status"></p>

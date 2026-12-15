@@ -248,6 +248,7 @@
     .hud .hideable[hidden] { display: none !important; }
     .count-toggle { display: none; }
     #felt-slot { display: none; }
+    .felt-bet { display: none; margin: 0; }
     .session-box { display: none; }
     .play-area { margin-top: 8px; min-width: 0; }
     .notes { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
@@ -709,18 +710,29 @@
       }
       .count-toggle {
         display: flex;
-        align-items: center;
+        flex-direction: column;
+        align-items: flex-end;
         justify-content: center;
-        gap: 4px;
+        gap: 1px;
         white-space: nowrap;
         min-height: 44px;
-        padding: 0 12px;
-        border-radius: 999px;
+        padding: 4px 10px;
+        border-radius: 12px;
         border: 1px solid rgba(240, 215, 140, 0.35);
         background: rgba(7, 20, 14, 0.4);
         color: rgba(244, 247, 242, 0.88);
         font-size: 0.75rem;
         font-weight: 800;
+        line-height: 1.15;
+      }
+      .count-line { display: block; }
+      .felt-bet:not([hidden]) {
+        display: block;
+        margin: 4px 0 0;
+        text-align: center;
+        font-weight: 800;
+        color: var(--gold);
+        font-size: 0.9rem;
       }
       .hud:not(.is-open) .hideable { display: none !important; }
       .hud.is-open {
@@ -744,7 +756,7 @@
       .dealer-zone { margin-top: 6px; }
       .play-area { margin-top: 6px; }
       .hud { top: 4px; right: 4px; }
-      .count-toggle { min-height: 32px; padding: 0 8px; font-size: 0.68rem; }
+      .count-toggle { min-height: 44px; padding: 2px 8px; font-size: 0.68rem; }
     }
     @media (max-width: 700px), (max-height: 450px) and (orientation: landscape) {
       .modal { padding: 0; background: rgba(0,0,0,.28); }
