@@ -185,6 +185,36 @@
     .hand.active { border-color: #9ee7ff; box-shadow: 0 0 0 1px #9ee7ff; }
     .hand .meta, .hand .total { font-size: 0.85rem; font-weight: 700; }
     .hand .total { color: #fff; }
+    .verdict {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 3px 12px;
+      border-radius: 6px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      font-size: 1.15rem;
+      line-height: 1.15;
+    }
+    .verdict.win { color: #e7ffe8; background: #0f6a34; }
+    .verdict.lose { color: #ffe4e4; background: #9d1c34; }
+    .verdict.push { color: #f7f4ea; background: rgba(6, 16, 12, 0.78); }
+    .situation {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px 0;
+    }
+    .situation[hidden] { display: none; }
+    .situation-k { display: block; font-size: 0.68rem; font-weight: 800; color: var(--gold); letter-spacing: 0.04em; }
+    .situation-cards { min-height: 0; justify-content: flex-start; }
+    .situation .card { width: 36px; height: 50px; }
+    .situation .card .big { font-size: 0.95rem; }
+    .situation .card .corner { font-size: 0.55rem; }
+    .situation-copy { flex: 1; min-width: 0; text-align: center; }
+    .situation-line, .situation-action { margin: 0; }
+    .situation-line { font-weight: 800; font-size: 0.92rem; }
+    .situation-action { font-weight: 900; color: var(--gold); }
     .hud {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -200,6 +230,9 @@
     .hud-line span { color: var(--muted); font-weight: 650; }
     .hud strong { color: var(--gold); white-space: nowrap; }
     .hud .hideable[hidden] { display: none !important; }
+    .count-toggle { display: none; }
+    #felt-slot { display: none; }
+    .session-box { display: none; }
     .play-area { margin-top: 8px; min-width: 0; }
     .notes { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
     .notes p { margin: 0; max-width: min(480px, 100%); text-align: center; overflow-wrap: anywhere; }
@@ -413,6 +446,73 @@
     .chart tr.hotrow td.hotcol { background: #fff3c4; color: #1a1408; }
     .chart-note { margin: 0; padding: 0 10px 8px; }
     .note { color: var(--muted); font-size: 0.85rem; }
+    .count-lesson { margin-top: 16px; border-top: 1px solid #3d5270; padding-top: 8px; max-width: 100%; }
+    .count-lesson summary {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .count-lesson h3 { margin: 14px 0 4px; font-size: 1rem; }
+    .lesson-note { margin: 0 0 8px; color: var(--muted); font-size: 0.9rem; }
+    .lesson-tips { margin: 0 0 8px; padding-left: 1.1rem; }
+    .lesson-tips li { margin: 2px 0; }
+    .hilo-groups { display: flex; flex-direction: column; gap: 8px; }
+    .hilo-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .hilo-tag {
+      flex: 0 0 2.4rem;
+      text-align: center;
+      font-size: 1.05rem;
+      border-radius: 8px;
+      padding: 6px 0;
+    }
+    .hilo-tag.plus { background: #1d4e34; color: #e7ffe8; }
+    .hilo-tag.zero { background: #24344a; color: #f4f7fb; }
+    .hilo-tag.minus { background: #6a2a4a; color: #ffe4e4; }
+    .mini-row, .hilo-run { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-end; min-width: 0; max-width: 100%; }
+    .hilo-step { display: flex; flex-direction: column; align-items: center; width: 44px; max-width: 16%; gap: 2px; }
+    .hilo-who { font-size: 0.62rem; color: var(--muted); line-height: 1; min-height: 0.7rem; }
+    .hilo-step strong { font-size: 0.75rem; color: var(--gold); }
+    .count-lesson .card { width: 32px; height: 46px; }
+    .count-lesson .card .big { font-size: 0.85rem; }
+    .count-lesson .card .corner { font-size: 0.52rem; }
+    .count-lesson .card .center { inset: 12px 2px 10px; }
+    .tc-scene { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin: 8px 0; }
+    .pile-col { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.75rem; color: var(--muted); }
+    .pile { position: relative; width: 46px; height: 34px; }
+    .pile i {
+      position: absolute;
+      left: 0;
+      width: 28px;
+      height: 38px;
+      border-radius: 4px;
+      border: 1px solid #e6c15a;
+      background: repeating-linear-gradient(45deg, #1a365d, #1a365d 4px, #2c4d86 4px, #2c4d86 8px);
+    }
+    .pile-discard i:nth-child(1) { bottom: 0; }
+    .pile-discard i:nth-child(2) { bottom: 4px; left: 5px; }
+    .pile-discard i:nth-child(3) { bottom: 8px; left: 10px; }
+    .pile-shoe i:nth-child(1) { bottom: 0; }
+    .pile-shoe i:nth-child(2) { bottom: 5px; left: 4px; }
+    .pile-shoe i:nth-child(3) { bottom: 10px; left: 8px; }
+    .pile-shoe i:nth-child(4) { bottom: 15px; left: 12px; }
+    .pile { height: 56px; }
+    .tc-eq { margin: 0; font-weight: 800; flex: 1 1 140px; }
+    .tc-eq strong { color: var(--gold); }
+    #hilo-drill { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 100%; }
+    .drill-choices { display: flex; gap: 6px; width: 100%; }
+    .drill-btn {
+      min-height: 44px;
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--gold-btn);
+      color: var(--ink);
+      font-weight: 800;
+    }
     .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
     body[data-speed="fast"] { --anim: 70ms; }
     body[data-speed="slow"] { --anim: 320ms; }
@@ -434,15 +534,30 @@
     @media (min-width: 800px) {
       header h1 { font-size: 1.55rem; }
       header p { font-size: 0.85rem; }
-      .felt { padding: 14px; }
-      .top { grid-template-columns: minmax(280px, 1.2fr) minmax(200px, 1fr) 180px; align-items: start; }
-      .dealer-zone { grid-column: 2; grid-row: 1; }
-      .dealer-photo { width: 148px; height: 108px; }
+      .felt {
+        padding: 16px 18px 12px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+      .top { grid-template-columns: auto minmax(0, 1fr) 180px; align-items: start; flex: none; }
+      .dealer-zone { grid-column: 2; grid-row: 1; align-self: start; }
+      .dealer-photo { width: clamp(180px, 16vw, 260px); height: clamp(132px, 11.5vw, 190px); }
       .hud { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; align-content: start; }
-      .card { width: 74px; height: 104px; }
-      .card .corner { font-size: 0.95rem; }
-      .card .big { font-size: 1.8rem; }
-      .cards { min-height: 104px; }
+      .card { width: clamp(92px, 7.6vw, 132px); height: clamp(130px, 10.6vw, 184px); }
+      .card .corner { font-size: clamp(0.85rem, 1.05vw, 1.15rem); }
+      .card .big { font-size: clamp(1.9rem, 2.5vw, 2.8rem); }
+      .cards { min-height: 0; }
+      .play-area {
+        margin-top: auto;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding-bottom: clamp(8px, 4vh, 48px);
+      }
+      .hand .meta, .hand .total, #coach { font-size: 1.05rem; }
+      .verdict { font-size: clamp(1.25rem, 2.4vh, 2rem); padding: 6px 16px; }
       .tip-row button { min-height: 44px; font-size: 0.85rem; }
     }
     .player-hands.multi { flex-wrap: nowrap; }
@@ -453,7 +568,6 @@
       .player-hands.multi .card .corner { font-size: 0.55rem; }
       .player-hands.multi .meta, .player-hands.multi .total { font-size: 0.68rem; }
       .modal { padding: 0; }
-      .modal-panel { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
       .chart-note { display: none; }
     }
     @media (max-height: 450px) and (orientation: landscape) {
@@ -466,7 +580,7 @@
         min-height: 0;
         height: 100%;
         display: grid;
-        grid-template-columns: 58px minmax(0, 1.15fr) minmax(0, 1fr);
+        grid-template-columns: 64px minmax(0, 1.15fr) minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) auto;
         grid-template-areas:
           "sam dealer hands"
@@ -479,7 +593,9 @@
       .top { display: contents; }
       .sam-col { grid-area: sam; min-width: 0; overflow: hidden; }
       .portrait-row { flex-direction: column; align-items: center; gap: 2px; }
-      .dealer-photo { width: 48px; height: 36px; }
+      .dealer-photo { width: 56px; height: 42px; }
+      .dealer-zone { margin-top: 6px; }
+      .play-area { margin-top: 6px; }
       .speech { display: none; }
       .speech.show { display: block; font-size: 0.68rem; padding: 4px; max-height: 3.2em; overflow: hidden; }
       .dealer-zone { grid-area: dealer; align-self: center; }
@@ -515,9 +631,100 @@
       .chart-tabs { padding: 4px 6px 2px; }
       .legend { padding-bottom: 2px; }
       .chart-note { display: none; }
-      .modal { padding: 0; }
-      .modal-panel { width: 100%; height: 100dvh; max-height: 100dvh; border-radius: 0; }
       .chart th, .chart td { font-size: 0.62rem; }
+      .verdict { font-size: 0.78rem; padding: 1px 6px; letter-spacing: 0.04em; }
+    }
+    @media (max-width: 600px), (max-height: 450px) and (orientation: landscape) {
+      .session-box {
+        display: block;
+        padding: 6px 12px 2px;
+        border-bottom: 1px solid #3d5270;
+      }
+      .session-box h3 {
+        margin: 0 0 2px;
+        font-size: 0.75rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--gold);
+      }
+      .session-box .hud-line { min-height: 0; padding: 1px 0; font-size: 0.82rem; }
+      .session-box strong { color: var(--gold); }
+      #felt-slot:not(:empty) { display: block; margin: 6px 0 0; }
+      #felt-slot .actions { width: 100%; }
+      .dock-main { justify-content: flex-end; }
+      .felt { position: relative; }
+      .hud {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        z-index: 4;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        width: max-content;
+        max-width: 70%;
+        gap: 2px;
+        padding: 0;
+        background: transparent;
+        font-size: 0.72rem;
+      }
+      .count-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(240, 215, 140, 0.35);
+        background: rgba(7, 20, 14, 0.4);
+        color: rgba(244, 247, 242, 0.88);
+        font-size: 0.75rem;
+        font-weight: 800;
+      }
+      .hud:not(.is-open) .hideable { display: none !important; }
+      .hud.is-open {
+        padding: 4px;
+        border-radius: 12px;
+        background: rgba(7, 20, 14, 0.5);
+      }
+      .hud.is-open .hideable { min-width: 132px; }
+      .hud.count-off { display: none; }
+    }
+    @media (max-width: 600px) {
+      .dealer-photo { width: 90px; height: 68px; }
+      .dealer-zone { margin-top: 12px; }
+      .play-area { margin-top: 14px; }
+    }
+    @media (max-height: 450px) and (orientation: landscape) {
+      .felt {
+        grid-template-rows: minmax(0, 1fr);
+        grid-template-areas: "sam dealer hands";
+      }
+      .dealer-zone { margin-top: 6px; }
+      .play-area { margin-top: 6px; }
+      .hud { top: 4px; right: 4px; }
+      .count-toggle { min-height: 32px; padding: 0 8px; font-size: 0.68rem; }
+    }
+    @media (max-width: 700px), (max-height: 450px) and (orientation: landscape) {
+      .modal { padding: 0; background: rgba(0,0,0,.28); }
+      .modal.show { align-items: flex-end; }
+      .modal-panel {
+        width: 100%;
+        height: min(78dvh, calc(100dvh - 88px));
+        max-height: min(78dvh, calc(100dvh - 88px));
+        border-radius: 16px 16px 0 0;
+      }
+      .situation { padding: 4px 8px 0; gap: 6px; }
+      .situation-line { font-size: 0.78rem; }
+      .situation .card { width: 28px; height: 40px; }
+      .situation .card .big { font-size: 0.75rem; }
+      .chart-note { display: none; }
+    }
+    @media (max-height: 450px) and (orientation: landscape) {
+      .play-area { display: block; flex: none; padding-bottom: 0; }
+      .felt { display: grid; }
     }
     @media (prefers-reduced-motion: reduce) {
       .card.pop { animation: none; }

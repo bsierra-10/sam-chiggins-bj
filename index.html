@@ -38,16 +38,18 @@
             <div id="dealer-cards" class="cards" aria-live="polite"></div>
           </div>
           <aside class="hud" id="count-panel" aria-label="Table stats">
-            <div class="hud-line"><span>Stack</span> <strong id="stack">0</strong></div>
-            <div class="hud-line"><span>Session</span> <strong id="session">0</strong></div>
-            <div class="hud-line hideable"><span>True</span> <strong id="true-count">0</strong></div>
+            <button type="button" id="count-toggle" class="count-toggle" aria-expanded="false">TC <strong id="tc-short">0</strong></button>
+            <div class="hud-line" id="stack-line"><span>Stack</span> <strong id="stack">0</strong></div>
+            <div class="hud-line" id="session-line"><span>Session</span> <strong id="session">0</strong></div>
+            <div class="hud-line hideable" id="true-line"><span>True</span> <strong id="true-count">0</strong></div>
             <div class="hud-line hideable"><span>Run</span> <strong id="running-count">0</strong></div>
             <div class="hud-line hideable"><span>Decks</span> <strong id="decks-left">6.0</strong></div>
-            <div class="hud-line"><span>Rounds</span> <strong id="rounds-line">0</strong></div>
+            <div class="hud-line" id="rounds-line-wrap"><span>Rounds</span> <strong id="rounds-line">0</strong></div>
           </aside>
         </div>
         <div class="play-area">
           <div id="player-hands" class="player-hands"></div>
+          <div id="felt-slot"></div>
           <div class="notes">
             <p id="hand-result" role="status"></p>
             <p id="coach" role="status"></p>
@@ -59,6 +61,44 @@
         <h2>True count and edge</h2>
         <p class="note">Approximate edge for a 6-deck, hit-soft-17, double-after-split, 3:2 game. The bet spread is 1 unit below a true count of +1, then the count itself up to your max bet. Exact edge moves with penetration.</p>
         <div id="ev-table"></div>
+        <details class="count-lesson" id="count-lesson">
+          <summary>How to count cards</summary>
+          <div class="lesson-body">
+            <h3>Card values</h3>
+            <p class="lesson-note">Hi-Lo on a fresh shoe starts at 0. Add the value of every card you see.</p>
+            <div id="hilo-values" class="hilo-groups"></div>
+            <h3>Running count</h3>
+            <p class="lesson-note">Keep one total for the whole shoe. A new shoe starts over at 0. Count the dealer’s hole card when it is turned up, not while it is face down.</p>
+            <p class="lesson-note">Start at 0. This six-card run ends at +1.</p>
+            <div id="hilo-example" class="hilo-run"></div>
+            <h3>True count</h3>
+            <p class="lesson-note">True count is the running count divided by the decks still unseen. A tall discard tray means fewer decks left. The Decks number on the table is that estimate.</p>
+            <div class="tc-scene">
+              <div class="pile-col">
+                <div class="pile pile-discard" aria-hidden="true"><i></i><i></i><i></i></div>
+                <span>Discard tray</span>
+              </div>
+              <div class="pile-col">
+                <div class="pile pile-shoe" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                <span>~3 decks left</span>
+              </div>
+              <p class="tc-eq">Running <strong>+6</strong> ÷ 3 decks = true count <strong>+2</strong></p>
+            </div>
+            <h3>What the true count means here</h3>
+            <p class="lesson-note">On this 6–8 deck, hit-soft-17, double-after-split, 3:2 game, each true count is worth about half a percent. The table above is that edge. Bet 1 unit when the true count is below +1, then bet the count itself up to your max bet. Buy insurance only at a true count of +3 or higher. Basic strategy declines it otherwise.</p>
+            <h3>One hand, card by card</h3>
+            <p class="lesson-note">You are dealt 5, then the dealer shows 3, then you get a king. The hole stays down, so it is not counted yet.</p>
+            <div id="hilo-hand" class="hilo-run"></div>
+            <h3>Practice</h3>
+            <ul class="lesson-tips">
+              <li>A +1 and a −1 cancel. Count those two cards as zero.</li>
+              <li>Count in pairs when the cards come out together.</li>
+              <li>Check your total against Run, and the true count against True.</li>
+            </ul>
+            <p class="lesson-note">Flip the next card, then pick the new running count.</p>
+            <div id="hilo-drill"></div>
+          </div>
+        </details>
       </section>
       <section id="panel-rules" class="panel" hidden>
         <h2>Table rules</h2>
@@ -124,6 +164,10 @@
         <h2 id="menu-title">Table</h2>
         <button type="button" id="close-menu">Close</button>
       </div>
+      <section id="session-box" class="session-box" aria-label="Session">
+        <h3>Session</h3>
+        <div class="hud-line" id="hands-won-line"><span>Hands won</span> <strong id="hands-won">0</strong></div>
+      </section>
       <div class="menu-grid">
         <label class="check"><input type="checkbox" id="two-spots" aria-label="Play two spots"> Two spots</label>
         <label class="check"><input type="checkbox" id="follow-count" checked aria-label="Bet the true count automatically"> Auto bet</label>
@@ -148,6 +192,20 @@
       <div class="modal-head">
         <h2 id="strategy-title">Basic strategy</h2>
         <button type="button" id="close-strategy">Close</button>
+      </div>
+      <div id="chart-situation" class="situation" hidden>
+        <div class="situation-side">
+          <span class="situation-k">You</span>
+          <div id="situation-you" class="situation-cards cards"></div>
+        </div>
+        <div class="situation-copy">
+          <p id="situation-line"></p>
+          <p id="situation-action"></p>
+        </div>
+        <div class="situation-side">
+          <span class="situation-k">Dealer</span>
+          <div id="situation-up" class="situation-cards cards"></div>
+        </div>
       </div>
       <div class="chart-tools">
         <div class="chart-tabs" role="tablist" aria-label="Strategy sections">
