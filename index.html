@@ -400,8 +400,8 @@ th { background: #415a77; }
 }
 .speech-bubble {
   position: absolute;
-  bottom: -70px;
-  left: 50%;
+  bottom: -80px;
+  left: 20%;
   transform: translateX(-50%);
   margin-top: 0;
   background: #fff;
@@ -590,7 +590,27 @@ th { background: #415a77; }
   transform: rotate(180deg);
   z-index: 5;
 }
-.card .corner-suit {
+.card 
+.corner-rank {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  z-index: 6;
+}
+.corner-rank-br {
+  position: absolute;
+  bottom: 2px;
+  right: 4px;
+  font-size: 0.7rem;
+  font-weight: bold;
+  transform: rotate(180deg);
+  z-index: 6;
+}
+.corner-suit { top: 14px !important; }
+.corner-suit-br { bottom: 14px !important; }
+.corner-suit {
   position: absolute;
   top: 2px;
   left: 3px;
@@ -1461,7 +1481,7 @@ function buildCardContent(card) {
   const rank = card.rank;
   const suit = card.suit;
   const num = rank === 'A' ? 1 : (['J','Q','K'].includes(rank) ? 0 : parseInt(rank));
-  let html = `<span class="corner-suit">${suit}</span><span class="corner-suit-br">${suit}</span>`;
+  let html = `<span class="corner-rank">${rank}</span><span class="corner-suit">${suit}</span><span class="corner-rank-br">${rank}</span><span class="corner-suit-br">${suit}</span>`;
   if (num >= 2 && num <= 10) {
     for (let i = 0; i < num; i++) html += `<span class="pip">${suit}</span>`;
   } else if (rank === 'A') {
