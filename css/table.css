@@ -549,7 +549,9 @@
     @media (min-width: 800px) {
       header h1 { font-size: 1.55rem; }
       header p { font-size: 0.85rem; }
-      .stage { overflow: hidden; }
+      .stage:has(#panel-table:not([hidden])) { overflow: hidden; }
+      .stage:has(#panel-ev:not([hidden])),
+      .stage:has(#panel-rules:not([hidden])) { overflow: auto; }
       .felt {
         padding: 12px 16px;
         height: 100%;
@@ -875,6 +877,13 @@
       .bri-card { flex-direction: row; text-align: left; width: min(560px, 100%); padding: 8px; }
       .bri-card img { width: 84px; height: 112px; }
       .bri-copy p { font-size: 0.88rem; margin-bottom: 8px; }
+    }
+    /* The desktop and landscape felt is display:grid, which would otherwise
+       beat the hidden attribute and leave the table covering Count and Rules. */
+    #panel-table[hidden],
+    #panel-ev[hidden],
+    #panel-rules[hidden] {
+      display: none !important;
     }
     @media (prefers-reduced-motion: reduce) {
       .card.pop { animation: none; }
