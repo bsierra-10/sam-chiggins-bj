@@ -400,8 +400,8 @@ th { background: #415a77; }
 }
 .speech-bubble {
   position: absolute;
-  bottom: -80px;
-  left: 20%;
+  bottom: -75px;
+  left: 50%;
   transform: translateX(-50%);
   margin-top: 0;
   background: #fff;
@@ -591,63 +591,15 @@ th { background: #415a77; }
   z-index: 5;
 }
 .card 
-.corner-rank {
-  position: absolute;
-  top: 2px;
-  left: 4px;
-  font-size: 0.7rem;
-  font-weight: bold;
-  z-index: 6;
-}
-.corner-rank-br {
-  position: absolute;
-  bottom: 2px;
-  right: 4px;
-  font-size: 0.7rem;
-  font-weight: bold;
-  transform: rotate(180deg);
-  z-index: 6;
-}
-.corner-suit { top: 14px !important; }
-.corner-suit-br { bottom: 14px !important; }
-.corner-suit {
-  position: absolute;
-  top: 2px;
-  left: 3px;
-  font-size: 0.55rem;
-  z-index: 5;
-}
-.card .corner-suit-br {
-  position: absolute;
-  bottom: 2px;
-  right: 3px;
-  font-size: 0.55rem;
-  transform: rotate(180deg);
-  z-index: 5;
-}
-.card .pip {
-  position: absolute;
-  font-size: 0.95rem;
-  line-height: 1;
-  z-index: 1;
-}
-.card .center-suit { 
-  font-size: 3rem; 
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-}
-.card .center-rank { 
-  font-size: 2rem; 
-  font-weight: bold; 
-  position: absolute;
-  top: 42%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 1;
-}
+
+
+
+
+
+.card 
+
+.card 
+.card 
 .card-back {
   background: #1a365d;
   border: 3px solid #d4af37;
@@ -679,7 +631,6 @@ th { background: #415a77; }
   align-items: flex-start;
 }
 
-.card .pip { font-size: 1.05rem; }
 
 
 
@@ -735,8 +686,9 @@ th { background: #415a77; }
 
 
 
-.card .center-suit { font-size: 2.8rem; }
-.card .center-rank { font-size: 1.9rem; }
+
+.card 
+.card 
 
 
 
@@ -893,72 +845,72 @@ th { background: #415a77; }
 }
 
 /* Pip layouts */
-.card .pip { font-size: 0.75rem; }
 
-.card[data-rank="2"] .pip:nth-child(3) { top: 22%; left: 50%; transform: translateX(-50%); }
-.card[data-rank="2"] .pip:nth-child(4) { bottom: 22%; left: 50%; transform: translateX(-50%) rotate(180deg); }
 
-.card[data-rank="3"] .pip:nth-child(3) { top: 20%; left: 50%; transform: translateX(-50%); }
-.card[data-rank="3"] .pip:nth-child(4) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="3"] .pip:nth-child(5) { bottom: 20%; left: 50%; transform: translateX(-50%) rotate(180deg); }
 
-.card[data-rank="4"] .pip:nth-child(3) { top: 20%; left: 20%; }
-.card[data-rank="4"] .pip:nth-child(4) { top: 20%; right: 20%; }
-.card[data-rank="4"] .pip:nth-child(5) { bottom: 20%; left: 20%; transform: rotate(180deg); }
-.card[data-rank="4"] .pip:nth-child(6) { bottom: 20%; right: 20%; transform: rotate(180deg); }
 
-.card[data-rank="5"] .pip:nth-child(3) { top: 18%; left: 20%; }
-.card[data-rank="5"] .pip:nth-child(4) { top: 18%; right: 20%; }
-.card[data-rank="5"] .pip:nth-child(5) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="5"] .pip:nth-child(6) { bottom: 18%; left: 20%; transform: rotate(180deg); }
-.card[data-rank="5"] .pip:nth-child(7) { bottom: 18%; right: 20%; transform: rotate(180deg); }
 
-.card[data-rank="6"] .pip:nth-child(3) { top: 16%; left: 20%; }
-.card[data-rank="6"] .pip:nth-child(4) { top: 16%; right: 20%; }
-.card[data-rank="6"] .pip:nth-child(5) { top: 50%; left: 20%; transform: translateY(-50%); }
-.card[data-rank="6"] .pip:nth-child(6) { top: 50%; right: 20%; transform: translateY(-50%); }
-.card[data-rank="6"] .pip:nth-child(7) { bottom: 16%; left: 20%; transform: rotate(180deg); }
-.card[data-rank="6"] .pip:nth-child(8) { bottom: 16%; right: 20%; transform: rotate(180deg); }
 
-.card[data-rank="7"] .pip:nth-child(3) { top: 14%; left: 20%; }
-.card[data-rank="7"] .pip:nth-child(4) { top: 14%; right: 20%; }
-.card[data-rank="7"] .pip:nth-child(5) { top: 36%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="7"] .pip:nth-child(6) { top: 58%; left: 20%; transform: translateY(-50%); }
-.card[data-rank="7"] .pip:nth-child(7) { top: 58%; right: 20%; transform: translateY(-50%); }
-.card[data-rank="7"] .pip:nth-child(8) { bottom: 14%; left: 20%; transform: rotate(180deg); }
-.card[data-rank="7"] .pip:nth-child(9) { bottom: 14%; right: 20%; transform: rotate(180deg); }
 
-.card[data-rank="8"] .pip:nth-child(3) { top: 12%; left: 18%; }
-.card[data-rank="8"] .pip:nth-child(4) { top: 12%; right: 18%; }
-.card[data-rank="8"] .pip:nth-child(5) { top: 34%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="8"] .pip:nth-child(6) { top: 50%; left: 18%; transform: translateY(-50%); }
-.card[data-rank="8"] .pip:nth-child(7) { top: 50%; right: 18%; transform: translateY(-50%); }
-.card[data-rank="8"] .pip:nth-child(8) { bottom: 34%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
-.card[data-rank="8"] .pip:nth-child(9) { bottom: 12%; left: 18%; transform: rotate(180deg); }
-.card[data-rank="8"] .pip:nth-child(10) { bottom: 12%; right: 18%; transform: rotate(180deg); }
 
-.card[data-rank="9"] .pip:nth-child(3) { top: 10%; left: 18%; }
-.card[data-rank="9"] .pip:nth-child(4) { top: 10%; right: 18%; }
-.card[data-rank="9"] .pip:nth-child(5) { top: 28%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="9"] .pip:nth-child(6) { top: 42%; left: 18%; }
-.card[data-rank="9"] .pip:nth-child(7) { top: 42%; right: 18%; }
-.card[data-rank="9"] .pip:nth-child(8) { bottom: 42%; left: 18%; transform: rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(9) { bottom: 42%; right: 18%; transform: rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(10) { bottom: 28%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(11) { bottom: 10%; left: 18%; transform: rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(12) { bottom: 10%; right: 18%; transform: rotate(180deg); }
 
-.card[data-rank="10"] .pip:nth-child(3) { top: 8%; left: 16%; }
-.card[data-rank="10"] .pip:nth-child(4) { top: 8%; right: 16%; }
-.card[data-rank="10"] .pip:nth-child(5) { top: 22%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="10"] .pip:nth-child(6) { top: 34%; left: 16%; }
-.card[data-rank="10"] .pip:nth-child(7) { top: 34%; right: 16%; }
-.card[data-rank="10"] .pip:nth-child(8) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="10"] .pip:nth-child(9) { bottom: 34%; left: 16%; transform: rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(10) { bottom: 34%; right: 16%; transform: rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(11) { bottom: 22%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(12) { bottom: 8%; left: 16%; transform: rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(13) { bottom: 8%; right: 16%; transform: rotate(180deg); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 .card-back {
   background: #1a365d;
@@ -991,7 +943,6 @@ th { background: #415a77; }
   align-items: flex-start;
 }
 
-.card .pip { font-size: 1.05rem; }
 
 
 
@@ -1047,8 +998,9 @@ th { background: #415a77; }
 
 
 
-.card .center-suit { font-size: 2.8rem; }
-.card .center-rank { font-size: 1.9rem; }
+
+.card 
+.card 
 
 
 
@@ -1205,70 +1157,70 @@ th { background: #415a77; }
 }
 
 /* Pip layouts */
-.card[data-rank="2"] .pip:nth-child(3) { top: 18%; left: 50%; transform: translateX(-50%); }
-.card[data-rank="2"] .pip:nth-child(4) { bottom: 18%; left: 50%; transform: translateX(-50%) rotate(180deg); }
 
-.card[data-rank="3"] .pip:nth-child(3) { top: 18%; left: 50%; transform: translateX(-50%); }
-.card[data-rank="3"] .pip:nth-child(4) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="3"] .pip:nth-child(5) { bottom: 18%; left: 50%; transform: translateX(-50%) rotate(180deg); }
 
-.card[data-rank="4"] .pip:nth-child(3) { top: 18%; left: 22%; }
-.card[data-rank="4"] .pip:nth-child(4) { top: 18%; right: 22%; }
-.card[data-rank="4"] .pip:nth-child(5) { bottom: 18%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="4"] .pip:nth-child(6) { bottom: 18%; right: 22%; transform: rotate(180deg); }
 
-.card[data-rank="5"] .pip:nth-child(3) { top: 18%; left: 22%; }
-.card[data-rank="5"] .pip:nth-child(4) { top: 18%; right: 22%; }
-.card[data-rank="5"] .pip:nth-child(5) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="5"] .pip:nth-child(6) { bottom: 18%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="5"] .pip:nth-child(7) { bottom: 18%; right: 22%; transform: rotate(180deg); }
 
-.card[data-rank="6"] .pip:nth-child(3) { top: 18%; left: 22%; }
-.card[data-rank="6"] .pip:nth-child(4) { top: 18%; right: 22%; }
-.card[data-rank="6"] .pip:nth-child(5) { top: 50%; left: 22%; transform: translateY(-50%); }
-.card[data-rank="6"] .pip:nth-child(6) { top: 50%; right: 22%; transform: translateY(-50%); }
-.card[data-rank="6"] .pip:nth-child(7) { bottom: 18%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="6"] .pip:nth-child(8) { bottom: 18%; right: 22%; transform: rotate(180deg); }
 
-.card[data-rank="7"] .pip:nth-child(3) { top: 18%; left: 22%; }
-.card[data-rank="7"] .pip:nth-child(4) { top: 18%; right: 22%; }
-.card[data-rank="7"] .pip:nth-child(5) { top: 38%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="7"] .pip:nth-child(6) { top: 62%; left: 22%; transform: translateY(-50%); }
-.card[data-rank="7"] .pip:nth-child(7) { top: 62%; right: 22%; transform: translateY(-50%); }
-.card[data-rank="7"] .pip:nth-child(8) { bottom: 18%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="7"] .pip:nth-child(9) { bottom: 18%; right: 22%; transform: rotate(180deg); }
 
-.card[data-rank="8"] .pip:nth-child(3) { top: 18%; left: 22%; }
-.card[data-rank="8"] .pip:nth-child(4) { top: 18%; right: 22%; }
-.card[data-rank="8"] .pip:nth-child(5) { top: 38%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="8"] .pip:nth-child(6) { top: 50%; left: 22%; transform: translateY(-50%); }
-.card[data-rank="8"] .pip:nth-child(7) { top: 50%; right: 22%; transform: translateY(-50%); }
-.card[data-rank="8"] .pip:nth-child(8) { bottom: 38%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
-.card[data-rank="8"] .pip:nth-child(9) { bottom: 18%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="8"] .pip:nth-child(10) { bottom: 18%; right: 22%; transform: rotate(180deg); }
 
-.card[data-rank="9"] .pip:nth-child(3) { top: 15%; left: 22%; }
-.card[data-rank="9"] .pip:nth-child(4) { top: 15%; right: 22%; }
-.card[data-rank="9"] .pip:nth-child(5) { top: 32%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="9"] .pip:nth-child(6) { top: 42%; left: 22%; }
-.card[data-rank="9"] .pip:nth-child(7) { top: 42%; right: 22%; }
-.card[data-rank="9"] .pip:nth-child(8) { bottom: 42%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(9) { bottom: 42%; right: 22%; transform: rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(10) { bottom: 32%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(11) { bottom: 15%; left: 22%; transform: rotate(180deg); }
-.card[data-rank="9"] .pip:nth-child(12) { bottom: 15%; right: 22%; transform: rotate(180deg); }
 
-.card[data-rank="10"] .pip:nth-child(3) { top: 10%; left: 18%; }
-.card[data-rank="10"] .pip:nth-child(4) { top: 10%; right: 18%; }
-.card[data-rank="10"] .pip:nth-child(5) { top: 24%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="10"] .pip:nth-child(6) { top: 36%; left: 18%; }
-.card[data-rank="10"] .pip:nth-child(7) { top: 36%; right: 18%; }
-.card[data-rank="10"] .pip:nth-child(8) { top: 50%; left: 50%; transform: translate(-50%, -50%); }
-.card[data-rank="10"] .pip:nth-child(9) { bottom: 36%; left: 18%; transform: rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(10) { bottom: 36%; right: 18%; transform: rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(11) { bottom: 24%; left: 50%; transform: translate(-50%, 50%) rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(12) { bottom: 10%; left: 18%; transform: rotate(180deg); }
-.card[data-rank="10"] .pip:nth-child(13) { bottom: 10%; right: 18%; transform: rotate(180deg); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 @media (max-width: 900px) {
   main { max-width: 100%; padding: 0 0.5rem; }
@@ -1289,6 +1241,116 @@ th { background: #415a77; }
   .speech-bubble { width: 200px; font-size: 0.8rem; }
   nav button { padding: 0.5rem; font-size: 0.9rem; }
 }
+
+.card {
+  width: 72px;
+  height: 100px;
+  background: #fff;
+  border-radius: 6px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  border: 1px solid #ddd;
+  position: relative;
+  margin: 0 3px;
+  font-family: "Georgia", serif;
+  overflow: hidden;
+}
+.card-corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 1;
+  z-index: 5;
+}
+.card-corner.tl { top: 3px; left: 4px; }
+.card-corner.br { bottom: 3px; right: 4px; transform: rotate(180deg); }
+.card-corner .cr { font-size: 0.85rem; font-weight: 700; }
+.card-corner .cs { font-size: 0.7rem; margin-top: 1px; }
+.card-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 2;
+}
+.card-center .big-suit { font-size: 2.2rem; }
+.card-center .face-rank { font-size: 1.6rem; font-weight: 700; display: block; }
+.card-center .face-suit { font-size: 1.2rem; display: block; margin-top: 2px; }
+.pip {
+  position: absolute;
+  font-size: 0.8rem;
+  line-height: 1;
+  z-index: 1;
+}
+
+@media (max-width: 700px) {
+  .dealer-section { flex-direction: column; align-items: center; }
+  .dealer-photo { width: 140px !important; height: 110px !important; }
+  .info-bar { width: 90%; text-align: center; }
+  .card { width: 58px; height: 82px; }
+  .card-corner .cr { font-size: 0.7rem; }
+  .card-corner .cs { font-size: 0.55rem; }
+  .controls { flex-wrap: wrap; }
+  .speech-bubble { width: 200px; font-size: 0.8rem; }
+}
+
+.card[data-rank="2"] .pip:nth-of-type(1) { top: 28%; left: 50%; transform: translateX(-50%); }
+.card[data-rank="2"] .pip:nth-of-type(2) { bottom: 28%; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.card[data-rank="3"] .pip:nth-of-type(1) { top: 26%; left: 50%; transform: translateX(-50%); }
+.card[data-rank="3"] .pip:nth-of-type(2) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="3"] .pip:nth-of-type(3) { bottom: 26%; left: 50%; transform: translateX(-50%) rotate(180deg); }
+.card[data-rank="4"] .pip:nth-of-type(1) { top: 24%; left: 22%; }
+.card[data-rank="4"] .pip:nth-of-type(2) { top: 24%; right: 22%; }
+.card[data-rank="4"] .pip:nth-of-type(3) { bottom: 24%; left: 22%; transform: rotate(180deg); }
+.card[data-rank="4"] .pip:nth-of-type(4) { bottom: 24%; right: 22%; transform: rotate(180deg); }
+.card[data-rank="5"] .pip:nth-of-type(1) { top: 22%; left: 22%; }
+.card[data-rank="5"] .pip:nth-of-type(2) { top: 22%; right: 22%; }
+.card[data-rank="5"] .pip:nth-of-type(3) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="5"] .pip:nth-of-type(4) { bottom: 22%; left: 22%; transform: rotate(180deg); }
+.card[data-rank="5"] .pip:nth-of-type(5) { bottom: 22%; right: 22%; transform: rotate(180deg); }
+.card[data-rank="6"] .pip:nth-of-type(1) { top: 20%; left: 22%; }
+.card[data-rank="6"] .pip:nth-of-type(2) { top: 20%; right: 22%; }
+.card[data-rank="6"] .pip:nth-of-type(3) { top: 50%; left: 22%; transform: translateY(-50%); }
+.card[data-rank="6"] .pip:nth-of-type(4) { top: 50%; right: 22%; transform: translateY(-50%); }
+.card[data-rank="6"] .pip:nth-of-type(5) { bottom: 20%; left: 22%; transform: rotate(180deg); }
+.card[data-rank="6"] .pip:nth-of-type(6) { bottom: 20%; right: 22%; transform: rotate(180deg); }
+.card[data-rank="7"] .pip:nth-of-type(1) { top: 16%; left: 20%; }
+.card[data-rank="7"] .pip:nth-of-type(2) { top: 16%; right: 20%; }
+.card[data-rank="7"] .pip:nth-of-type(3) { top: 36%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="7"] .pip:nth-of-type(4) { top: 56%; left: 20%; transform: translateY(-50%); }
+.card[data-rank="7"] .pip:nth-of-type(5) { top: 56%; right: 20%; transform: translateY(-50%); }
+.card[data-rank="7"] .pip:nth-of-type(6) { bottom: 16%; left: 20%; transform: rotate(180deg); }
+.card[data-rank="7"] .pip:nth-of-type(7) { bottom: 16%; right: 20%; transform: rotate(180deg); }
+.card[data-rank="8"] .pip:nth-of-type(1) { top: 14%; left: 18%; }
+.card[data-rank="8"] .pip:nth-of-type(2) { top: 14%; right: 18%; }
+.card[data-rank="8"] .pip:nth-of-type(3) { top: 32%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="8"] .pip:nth-of-type(4) { top: 46%; left: 18%; transform: translateY(-50%); }
+.card[data-rank="8"] .pip:nth-of-type(5) { top: 46%; right: 18%; transform: translateY(-50%); }
+.card[data-rank="8"] .pip:nth-of-type(6) { bottom: 32%; left: 50%; transform: translate(-50%,50%) rotate(180deg); }
+.card[data-rank="8"] .pip:nth-of-type(7) { bottom: 14%; left: 18%; transform: rotate(180deg); }
+.card[data-rank="8"] .pip:nth-of-type(8) { bottom: 14%; right: 18%; transform: rotate(180deg); }
+.card[data-rank="9"] .pip:nth-of-type(1) { top: 12%; left: 18%; }
+.card[data-rank="9"] .pip:nth-of-type(2) { top: 12%; right: 18%; }
+.card[data-rank="9"] .pip:nth-of-type(3) { top: 28%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="9"] .pip:nth-of-type(4) { top: 40%; left: 18%; }
+.card[data-rank="9"] .pip:nth-of-type(5) { top: 40%; right: 18%; }
+.card[data-rank="9"] .pip:nth-of-type(6) { bottom: 40%; left: 18%; transform: rotate(180deg); }
+.card[data-rank="9"] .pip:nth-of-type(7) { bottom: 40%; right: 18%; transform: rotate(180deg); }
+.card[data-rank="9"] .pip:nth-of-type(8) { bottom: 28%; left: 50%; transform: translate(-50%,50%) rotate(180deg); }
+.card[data-rank="9"] .pip:nth-of-type(9) { bottom: 12%; left: 18%; transform: rotate(180deg); }
+.card[data-rank="9"] .pip:nth-of-type(10) { bottom: 12%; right: 18%; transform: rotate(180deg); }
+.card[data-rank="10"] .pip:nth-of-type(1) { top: 10%; left: 16%; }
+.card[data-rank="10"] .pip:nth-of-type(2) { top: 10%; right: 16%; }
+.card[data-rank="10"] .pip:nth-of-type(3) { top: 24%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="10"] .pip:nth-of-type(4) { top: 34%; left: 16%; }
+.card[data-rank="10"] .pip:nth-of-type(5) { top: 34%; right: 16%; }
+.card[data-rank="10"] .pip:nth-of-type(6) { top: 50%; left: 50%; transform: translate(-50%,-50%); }
+.card[data-rank="10"] .pip:nth-of-type(7) { bottom: 34%; left: 16%; transform: rotate(180deg); }
+.card[data-rank="10"] .pip:nth-of-type(8) { bottom: 34%; right: 16%; transform: rotate(180deg); }
+.card[data-rank="10"] .pip:nth-of-type(9) { bottom: 24%; left: 50%; transform: translate(-50%,50%) rotate(180deg); }
+.card[data-rank="10"] .pip:nth-of-type(10) { bottom: 10%; left: 16%; transform: rotate(180deg); }
+.card[data-rank="10"] .pip:nth-of-type(11) { bottom: 10%; right: 16%; transform: rotate(180deg); }
 </style>
 </head>
 <body>
@@ -1480,14 +1542,17 @@ const TC_ADVANTAGE = { '-5':-0.025,'-4':-0.020,'-3':-0.015,'-2':-0.010,'-1':-0.0
 function buildCardContent(card) {
   const rank = card.rank;
   const suit = card.suit;
-  const num = rank === 'A' ? 1 : (['J','Q','K'].includes(rank) ? 0 : parseInt(rank));
-  let html = `<span class="corner-rank">${rank}</span><span class="corner-suit">${suit}</span><span class="corner-rank-br">${rank}</span><span class="corner-suit-br">${suit}</span>`;
-  if (num >= 2 && num <= 10) {
-    for (let i = 0; i < num; i++) html += `<span class="pip">${suit}</span>`;
-  } else if (rank === 'A') {
-    html += `<span class="center-suit">${suit}</span>`;
+  const isRed = card.isRed();
+  const color = isRed ? '#c41e3a' : '#111';
+  let html = `<div class="card-corner tl" style="color:${color}"><span class="cr">${rank}</span><span class="cs">${suit}</span></div>`;
+  html += `<div class="card-corner br" style="color:${color}"><span class="cr">${rank}</span><span class="cs">${suit}</span></div>`;
+  if (rank === 'A') {
+    html += `<div class="card-center" style="color:${color}"><span class="big-suit">${suit}</span></div>`;
+  } else if (['J','Q','K'].includes(rank)) {
+    html += `<div class="card-center" style="color:${color}"><span class="face-rank">${rank}</span><span class="face-suit">${suit}</span></div>`;
   } else {
-    html += `<span class="center-rank" style="top:30%;font-size:1.8rem">${rank}</span><span class="center-suit" style="top:68%;font-size:1.6rem">${suit}</span>`;
+    const n = parseInt(rank);
+    for (let i = 0; i < n; i++) html += `<span class="pip" style="color:${color}">${suit}</span>`;
   }
   return html;
 }
