@@ -313,6 +313,7 @@ function render() {
   $('count-panel').classList.toggle('count-off', hideCount);
   const tcNum = game.trueCount();
   $('tc-short').textContent = (tcNum > 0 ? '+' : '') + tcNum;
+  $('rc-short').textContent = (game.runningCount > 0 ? '+' : '') + game.runningCount;
   const stack = game.displayBankroll();
   $('stack').textContent = moneyText(stack);
   const session = money(stack - sessionAnchor);
@@ -339,12 +340,14 @@ function render() {
     spot.hands.forEach((hand, hi) => {
       const box = document.createElement('div');
       box.className = 'hand' + (hand === current ? ' active' : '');
-      const label = (game.twoSpots || game.spots.length > 1 ? 'Spot ' + (hand.spotIndex + 1) + ' · ' : '') +
-        (spot.hands.length > 1 ? 'Hand ' + (hi + 1) + ' · ' : '') +
-        moneyText(hand.bet);
+      const spotLabel = (game.twoSpots || game.spots.length > 1 ? 'Spot ' + (hand.spotIndex + 1) + ' · ' : '') +
+        (spot.hands.length > 1 ? 'Hand ' + (hi + 1) + ' · ' : '');
+      const onPhone = phoneMedia.matches;
+      const label = onPhone ? spotLabel.replace(/ · $/, '') : spotLabel + moneyText(hand.bet);
       const meta = document.createElement('div');
       meta.className = 'meta';
       meta.textContent = label;
+      if (!label) meta.hidden = true;
       const cards = document.createElement('div');
       cards.className = 'cards';
       hand.cards.forEach(card => cards.appendChild(cardEl(card, false)));
@@ -425,6 +428,7 @@ function render() {
   renderBets();
   renderActions();
   layoutForViewport();
+  renderFeltBet();
   $('follow-count').checked = game.followCount;
   $('two-spots').checked = game.twoSpots;
   $('new-shoe-btn').disabled = game.busy();
@@ -481,6 +485,22 @@ function renderBets() {
 }
 
 const phoneMedia = window.matchMedia('(max-width: 600px), (max-height: 450px) and (orientation: landscape)');
+
+function renderFeltBet() {
+  const el = $('felt-bet');
+  const inHand = game.state === 'player' || game.state === 'insurance';
+  if (!phoneMedia.matches || !inHand || !game.spots.length) {
+    el.hidden = true;
+    el.textContent = '';
+    return;
+  }
+  const parts = game.spots.map((spot, i) => {
+    const stake = spot.hands.reduce((sum, hand) => sum + hand.bet, 0);
+    return (game.spots.length > 1 ? 'S' + (i + 1) + ' ' : 'Bet ') + moneyText(stake);
+  });
+  el.hidden = false;
+  el.textContent = parts.join(' · ');
+}
 
 function layoutForViewport() {
   const phone = phoneMedia.matches;
