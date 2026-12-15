@@ -94,7 +94,23 @@
     #tip69-btn { background: #9d1c34; color: #fff; }
     .dealer-zone h2 { margin: 0 0 4px; text-align: center; color: var(--gold); font-size: 0.95rem; }
     .dealer-zone h2 span { color: #fff; font-weight: 650; }
-    .cards { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; align-items: center; min-height: 76px; }
+    .cards {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 4px;
+      justify-content: center;
+      align-items: center;
+      min-height: 76px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .cards .card { position: relative; }
+    .cards:has(> .card:nth-child(4)) { gap: 0; }
+    .cards:has(> .card:nth-child(4)) > .card + .card { margin-left: -12px; }
+    .cards:has(> .card:nth-child(5)) > .card + .card { margin-left: -20px; }
+    .cards:has(> .card:nth-child(6)) > .card + .card { margin-left: -28px; }
+    .cards:has(> .card:nth-child(7)) > .card + .card { margin-left: -36px; }
+    .cards:has(> .card:nth-child(8)) > .card + .card { margin-left: -42px; }
     .card {
       width: 52px;
       height: 74px;
@@ -534,35 +550,58 @@
     @media (min-width: 800px) {
       header h1 { font-size: 1.55rem; }
       header p { font-size: 0.85rem; }
+      .stage { overflow: hidden; }
       .felt {
-        padding: 16px 18px 12px;
+        padding: 12px 16px;
         height: 100%;
-        display: flex;
-        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+        display: grid;
+        grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 180px;
+        grid-template-rows: auto auto minmax(0, 1fr);
+        grid-template-areas:
+          "sam . stats"
+          "dealer dealer dealer"
+          "play play play";
+        align-items: start;
       }
-      .top { grid-template-columns: auto minmax(0, 1fr) 180px; align-items: start; flex: none; }
-      .dealer-zone { grid-column: 2; grid-row: 1; align-self: start; }
-      .dealer-photo { width: clamp(180px, 16vw, 260px); height: clamp(132px, 11.5vw, 190px); }
-      .hud { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; align-content: start; }
-      .card { width: clamp(92px, 7.6vw, 132px); height: clamp(130px, 10.6vw, 184px); }
-      .card .corner { font-size: clamp(0.85rem, 1.05vw, 1.15rem); }
-      .card .big { font-size: clamp(1.9rem, 2.5vw, 2.8rem); }
+      .top { display: contents; }
+      .sam-col { grid-area: sam; min-width: 0; max-width: 100%; align-self: start; }
+      .portrait-row { max-width: 100%; }
+      .speech.show { max-height: 5.6em; overflow: hidden; }
+      .dealer-zone {
+        grid-area: dealer;
+        width: 100%;
+        min-width: 0;
+        margin-top: 6px;
+        justify-self: stretch;
+      }
+      .dealer-photo { width: clamp(112px, 12vh, 180px); height: clamp(84px, 9vh, 132px); }
+      .hud { grid-area: stats; grid-template-columns: 1fr; align-content: start; align-self: start; }
+      .card { width: clamp(54px, 7.2vh, 104px); height: clamp(76px, 10vh, 146px); }
+      .card .corner { font-size: clamp(0.7rem, 1.3vh, 1.05rem); }
+      .card .big { font-size: clamp(1.05rem, 2.4vh, 2.1rem); }
       .cards { min-height: 0; }
       .play-area {
-        margin-top: auto;
-        flex: 1 1 auto;
+        grid-area: play;
+        align-self: end;
+        width: 100%;
+        min-height: 0;
+        margin-top: 0;
         display: flex;
         flex-direction: column;
         justify-content: flex-end;
-        padding-bottom: clamp(8px, 4vh, 48px);
+        padding-bottom: clamp(4px, 2vh, 28px);
       }
+      .player-hands { width: 100%; }
       .hand .meta, .hand .total, #coach { font-size: 1.05rem; }
-      .verdict { font-size: clamp(1.25rem, 2.4vh, 2rem); padding: 6px 16px; }
+      .verdict { font-size: clamp(1.05rem, 2.2vh, 1.7rem); padding: 4px 12px; }
       .tip-row button { min-height: 44px; font-size: 0.85rem; }
     }
     .player-hands.multi { flex-wrap: nowrap; }
     .player-hands.multi .hand { flex: 1 1 0; min-width: 0; }
     @media (max-width: 700px) {
+      .hand .cards:has(> .card:nth-child(4)) > .card + .card { margin-left: -22px; }
       .player-hands.multi .card { width: 34px; height: 48px; }
       .player-hands.multi .card .big { font-size: 0.85rem; }
       .player-hands.multi .card .corner { font-size: 0.55rem; }
