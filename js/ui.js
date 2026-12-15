@@ -1,6 +1,6 @@
 import { money, clampSettings, validateSettings } from './settings.js';
 import { describeTotal, HILO } from './count.js';
-import { Game, handVerdict, Card, hostessDue } from './game.js';
+import { Game, handVerdict, Card, hostessDue, syncHostessNote } from './game.js';
 import { buildEv, runSim } from './analysis.js';
 import { buildChart, chartFocus } from './chart.js';
 import { QUOTES } from './dealer.js';
@@ -629,6 +629,7 @@ function showTab(name) {
 }
 
 function maybeBri() {
+  hostessNoted = syncHostessNote(hostessNoted, game.winStreak || 0);
   if (!$('hostess').checked || game.state !== 'done') {
     if (game.busy()) closeBri();
     return;

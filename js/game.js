@@ -96,6 +96,15 @@ function hostessDue(streak) {
   return streak >= 3 && streak % 3 === 0;
 }
 
+/* After a loss the streak returns to 0. Forget the last visit so the next
+   third win invites Bishop Dario again. */
+function syncHostessNote(noted, streak) {
+  const n = noted || 0;
+  const s = streak || 0;
+  if (s < n) return s;
+  return n;
+}
+
 function handVerdict(hand) {
   if (!hand) return null;
   const profit = hand.result || 0;
@@ -690,4 +699,4 @@ class Game {
     return g;
   }
 }
-export { SUITS, RANKS, Card, Shoe, Hand, Game, handVerdict, nextWinStreak, hostessDue };
+export { SUITS, RANKS, Card, Shoe, Hand, Game, handVerdict, nextWinStreak, hostessDue, syncHostessNote };

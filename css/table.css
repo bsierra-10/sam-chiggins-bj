@@ -105,12 +105,10 @@
       max-width: 100%;
     }
     .cards .card { position: relative; }
-    .cards:has(> .card:nth-child(4)) { gap: 0; }
-    .cards:has(> .card:nth-child(4)) > .card + .card { margin-left: -12px; }
-    .cards:has(> .card:nth-child(5)) > .card + .card { margin-left: -20px; }
-    .cards:has(> .card:nth-child(6)) > .card + .card { margin-left: -28px; }
-    .cards:has(> .card:nth-child(7)) > .card + .card { margin-left: -36px; }
-    .cards:has(> .card:nth-child(8)) > .card + .card { margin-left: -42px; }
+    .cards:has(> .card:nth-child(6)) { gap: 0; }
+    .cards:has(> .card:nth-child(6)) > .card + .card { margin-left: -12px; }
+    .cards:has(> .card:nth-child(7)) > .card + .card { margin-left: -20px; }
+    .cards:has(> .card:nth-child(8)) > .card + .card { margin-left: -28px; }
     .card {
       width: 52px;
       height: 74px;
@@ -558,46 +556,58 @@
         min-height: 0;
         overflow: hidden;
         display: grid;
-        grid-template-columns: minmax(150px, 220px) minmax(0, 1fr) 180px;
+        grid-template-columns: auto minmax(0, 1fr) 180px;
         grid-template-rows: auto auto minmax(0, 1fr);
         grid-template-areas:
-          "sam . stats"
+          "sam speech stats"
           "dealer dealer dealer"
           "play play play";
         align-items: start;
+        column-gap: 10px;
+        row-gap: 8px;
       }
-      .top { display: contents; }
-      .sam-col { grid-area: sam; min-width: 0; max-width: 100%; align-self: start; }
-      .portrait-row { max-width: 100%; }
-      .speech.show { max-height: 5.6em; overflow: hidden; }
+      .top, .sam-col, .portrait-row { display: contents; }
+      .portrait { grid-area: sam; align-self: start; }
+      #speech { grid-area: speech; align-self: center; min-width: 0; max-width: 100%; }
+      .speech.show { max-height: none; overflow: visible; }
       .dealer-zone {
         grid-area: dealer;
         width: 100%;
         min-width: 0;
-        margin-top: 6px;
+        margin-top: 0;
         justify-self: stretch;
       }
-      .dealer-photo { width: clamp(112px, 12vh, 180px); height: clamp(84px, 9vh, 132px); }
+      .dealer-photo { width: clamp(120px, 14vh, 200px); height: clamp(90px, 10.5vh, 148px); }
       .hud { grid-area: stats; grid-template-columns: 1fr; align-content: start; align-self: start; }
-      .card { width: clamp(54px, 7.2vh, 104px); height: clamp(76px, 10vh, 146px); }
-      .card .corner { font-size: clamp(0.7rem, 1.3vh, 1.05rem); }
-      .card .big { font-size: clamp(1.05rem, 2.4vh, 2.1rem); }
+      .card { width: clamp(78px, 9vh, 120px); height: clamp(108px, 12.6vh, 168px); }
+      .card .corner { font-size: clamp(0.8rem, 1.6vh, 1.15rem); }
+      .card .big { font-size: clamp(1.35rem, 2.8vh, 2.4rem); }
       .cards { min-height: 0; }
       .play-area {
         grid-area: play;
-        align-self: end;
+        align-self: stretch;
         width: 100%;
         min-height: 0;
         margin-top: 0;
         display: flex;
         flex-direction: column;
-        justify-content: flex-end;
+        justify-content: safe flex-end;
         padding-bottom: clamp(4px, 2vh, 28px);
       }
       .player-hands { width: 100%; }
       .hand .meta, .hand .total, #coach { font-size: 1.05rem; }
       .verdict { font-size: clamp(1.05rem, 2.2vh, 1.7rem); padding: 4px 12px; }
       .tip-row button { min-height: 44px; font-size: 0.85rem; }
+    }
+    @media (min-width: 800px) and (max-height: 860px) {
+      .card { width: 64px; height: 90px; }
+      .card .big { font-size: 1.25rem; }
+      .card .corner { font-size: 0.75rem; }
+      .dealer-photo { width: 108px; height: 80px; }
+      .dealer-zone h2 { font-size: 0.85rem; }
+      .hand { padding: 4px; }
+      .hand .meta, .hand .total, #coach { font-size: 0.85rem; }
+      .play-area { padding-bottom: 4px; }
     }
     .player-hands.multi { flex-wrap: nowrap; }
     .player-hands.multi .hand { flex: 1 1 0; min-width: 0; }
@@ -614,8 +624,8 @@
       header { display: flex; align-items: center; justify-content: center; padding: 0 8px; }
       header h1 { font-size: 0.95rem; }
       header p { display: none; }
-      nav button { min-height: 32px; font-size: 0.78rem; padding: 0 4px; }
-      .stage { padding: 4px; overflow: hidden; }
+      nav button { min-height: 44px; font-size: 0.78rem; padding: 0 4px; }
+      .stage { padding: 4px; overflow: auto; }
       .felt {
         min-height: 0;
         height: 100%;
@@ -628,17 +638,30 @@
         gap: 4px;
         padding: 4px;
         border-width: 4px;
-        overflow: hidden;
+        overflow: auto;
       }
       .top { display: contents; }
-      .sam-col { grid-area: sam; min-width: 0; overflow: hidden; }
-      .portrait-row { flex-direction: column; align-items: center; gap: 2px; }
+      .sam-col { display: block; grid-area: sam; min-width: 0; overflow: visible; }
+      .portrait-row { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+      #speech { grid-area: auto; }
       .dealer-photo { width: 56px; height: 42px; }
       .dealer-zone { margin-top: 6px; }
       .play-area { margin-top: 6px; }
       .speech { display: none; }
-      .speech.show { display: block; font-size: 0.68rem; padding: 4px; max-height: 3.2em; overflow: hidden; }
-      .dealer-zone { grid-area: dealer; align-self: center; }
+      .speech.show {
+        display: block;
+        position: absolute;
+        left: 70px;
+        top: 6px;
+        width: min(300px, 38%);
+        max-height: 2.8em;
+        overflow: hidden;
+        font-size: 0.75rem;
+        line-height: 1.25;
+        padding: 4px 8px;
+        z-index: 6;
+      }
+      .dealer-zone { grid-area: dealer; align-self: stretch; padding-top: 46px; }
       .dealer-zone h2 { font-size: 0.75rem; margin: 0; }
       .hud {
         grid-area: hud;
@@ -647,7 +670,7 @@
         padding: 2px 4px;
         align-self: end;
       }
-      .play-area { grid-area: hands; align-self: center; min-width: 0; margin: 0; }
+      .play-area { grid-area: hands; align-self: stretch; min-width: 0; margin: 0; overflow: auto; }
       .player-hands { margin-top: 0; }
       .card { width: 36px; height: 50px; }
       .card .big { font-size: 0.9rem; }
@@ -660,11 +683,17 @@
       .drawer-panel {
         width: min(720px, 100%);
         max-height: calc(100dvh - 8px);
+        overflow: hidden;
         border-radius: 12px;
         border-bottom: 2px solid var(--gold-btn);
       }
-      .menu-grid { display: grid; grid-template-columns: 1fr 1fr; padding: 2px 8px; }
-      .menu-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 4px 8px; }
+      .menu-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 2px 8px; gap: 0 8px; }
+      .check { min-height: 40px; }
+      .menu-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; padding: 2px 8px 6px; }
+      .menu-actions button { min-height: 40px; }
+      .session-box { padding: 2px 8px 0; }
+      .session-box .hud-line { font-size: 0.72rem; line-height: 1.15; }
+      .menu-note { padding-bottom: 2px; }
       .keys { display: none; }
       .modal-head { padding: 2px 8px; }
       .modal-head h2 { font-size: 0.85rem; }
@@ -745,17 +774,33 @@
     }
     @media (max-width: 600px) {
       .dealer-photo { width: 90px; height: 68px; }
-      .dealer-zone { margin-top: 12px; }
-      .play-area { margin-top: 14px; }
+      .dealer-zone { margin-top: 8px; }
+      .play-area { margin-top: 6px; }
+      .portrait-row { width: calc(100% - 78px); }
+      .player-hands { margin-top: 4px; }
+      .felt-bet:not([hidden]) { margin-top: 2px; font-size: 0.82rem; }
+      .notes { margin-top: 2px; }
+    }
+    @media (max-width: 600px) and (max-height: 720px) {
+      header { padding: 2px 8px 0; }
+      .card { width: 42px; height: 58px; }
+      .cards { min-height: 58px; }
+      .dealer-zone { margin-top: 2px; }
+      .play-area { margin-top: 2px; }
+      .hand { padding: 4px; }
     }
     @media (max-height: 450px) and (orientation: landscape) {
-      .felt {
-        grid-template-rows: minmax(0, 1fr);
-        grid-template-areas: "sam dealer hands";
+      .dealer-zone { margin-top: 0; }
+      .play-area { margin-top: 0; }
+      .hud {
+        position: static;
+        grid-area: hud;
+        top: auto;
+        right: auto;
+        width: auto;
+        max-width: none;
+        align-items: flex-start;
       }
-      .dealer-zone { margin-top: 6px; }
-      .play-area { margin-top: 6px; }
-      .hud { top: 4px; right: 4px; }
       .count-toggle { min-height: 44px; padding: 2px 8px; font-size: 0.68rem; }
     }
     @media (max-width: 700px), (max-height: 450px) and (orientation: landscape) {
