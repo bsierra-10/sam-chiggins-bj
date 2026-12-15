@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { Game, Hand, Card } from '../js/game.js';
+import { Game, Hand, Card, handVerdict } from '../js/game.js';
 import { basicStrategy, handTotals, describeTotal, HILO } from '../js/count.js';
 import { validateSettings, clampSettings } from '../js/settings.js';
 import { simulate, autoPlay } from '../js/analysis.js';
@@ -504,6 +504,63 @@ test('retest 8: restoring a finished shoe keeps the count and the remaining card
   assert.strictEqual(g2.newShoe(), true);
   assert.strictEqual(g2.runningCount, 0);
   assert.ok(g2.shoe.cardsLeft() > left);
+});
+
+test('hi-lo worked example 5 K 3 9 A 6 ends at +1', () => {
+  const seq = ['5', 'K', '3', '9', 'A', '6'];
+  const steps = [0];
+  let rc = 0;
+  seq.forEach(rank => {
+    rc += HILO[rank];
+    steps.push(rc);
+  });
+  assert.deepStrictEqual(steps, [0, 1, 0, 1, 1, 0, 1]);
+});
+
+test('hand labels: win, lose, push, blackjack, and a bust', () => {
+  const win = scripted([['10', '♠'], ['8', '♥'], ['9', '♦'], ['10', '♣']]);
+  win.deal();
+  assert.strictEqual(handVerdict(win.currentHand()), null);
+  win.stand();
+  assert.strictEqual(handVerdict(win.spots[0].hands[0]), 'WIN');
+  const push = scripted([['10', '♠'], ['10', '♥'], ['7', '♦'], ['7', '♣']]);
+  push.deal();
+  push.stand();
+  assert.strictEqual(handVerdict(push.spots[0].hands[0]), 'PUSH');
+  const lose = scripted([['10', '♠'], ['10', '♥'], ['9', '♦'], ['K', '♣']]);
+  lose.deal();
+  lose.stand();
+  assert.strictEqual(handVerdict(lose.spots[0].hands[0]), 'LOSE');
+  const bj = scripted([['A', '♠'], ['9', '♥'], ['K', '♦'], ['5', '♣']]);
+  bj.deal();
+  assert.strictEqual(handVerdict(bj.spots[0].hands[0]), 'BLACKJACK');
+  const bust = scripted([['10', '♠'], ['6', '♥'], ['9', '♦'], ['5', '♣'], ['8', '♠']]);
+  bust.deal();
+  bust.hit();
+  assert.strictEqual(handVerdict(bust.spots[0].hands[0]), 'LOSE');
+});
+
+test('split and two-spot hands are labeled on their own', () => {
+  const split = scripted([
+    ['10', '♠'], ['9', '♥'], ['10', '♦'], ['8', '♣'], ['5', '♠'], ['K', '♥']
+  ]);
+  split.deal();
+  assert.strictEqual(split.split(), true);
+  split.stand();
+  split.stand();
+  assert.strictEqual(handVerdict(split.spots[0].hands[0]), 'LOSE');
+  assert.strictEqual(handVerdict(split.spots[0].hands[1]), 'WIN');
+  const two = scripted([
+    ['K', '♠'], ['8', '♥'], ['10', '♦'], ['9', '♣'], ['7', '♠'], ['9', '♥']
+  ], { two: true, bets: [10, 10] });
+  two.deal();
+  two.stand();
+  two.stand();
+  assert.strictEqual(handVerdict(two.spots[0].hands[0]), 'PUSH');
+  assert.strictEqual(handVerdict(two.spots[1].hands[0]), 'LOSE');
+  const labeled = two.spots[0].hands[0];
+  two.deal();
+  assert.ok(!two.allHands().includes(labeled));
 });
 
 console.log(process.exitCode ? 'failed' : ('ok ' + passed));

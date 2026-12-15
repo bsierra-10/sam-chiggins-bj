@@ -83,6 +83,19 @@ class Hand {
   }
 }
 
+function handVerdict(hand) {
+  if (!hand) return null;
+  const profit = hand.result || 0;
+  if (hand.settled) {
+    if (profit > 0 && hand.isBlackjack()) return 'BLACKJACK';
+    if (profit > 0) return 'WIN';
+    if (profit < 0) return 'LOSE';
+    return 'PUSH';
+  }
+  if (typeof hand.isBust === 'function' && hand.isBust()) return 'LOSE';
+  return null;
+}
+
 class Game {
   constructor(settings) {
     this.settings = clampSettings(settings);
@@ -660,4 +673,4 @@ class Game {
     return g;
   }
 }
-export { SUITS, RANKS, Card, Shoe, Hand, Game };
+export { SUITS, RANKS, Card, Shoe, Hand, Game, handVerdict };

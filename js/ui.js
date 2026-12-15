@@ -1,6 +1,6 @@
 import { money, clampSettings, validateSettings } from './settings.js';
-import { describeTotal } from './count.js';
-import { Game } from './game.js';
+import { describeTotal, HILO } from './count.js';
+import { Game, handVerdict, Card } from './game.js';
 import { buildEv, runSim } from './analysis.js';
 import { buildChart, chartFocus } from './chart.js';
 import { QUOTES } from './dealer.js';
@@ -94,6 +94,7 @@ function boot() {
   spokenRound = game.roundsPlayed;
   buildChart(chartFocus(game));
   buildEv(game);
+  buildCountLesson();
   render();
 }
 
@@ -128,6 +129,138 @@ function cardEl(card, hidden) {
   return el;
 }
 
+function miniCard(rank, suit, hidden) {
+  const el = cardEl(hidden ? null : new Card(rank, suit || '♠'), !!hidden);
+  el.classList.remove('pop');
+  return el;
+}
+
+function countText(n) {
+  return (n > 0 ? '+' : '') + n;
+}
+
+function hiloStep(rank, suit, caption, count) {
+  const step = document.createElement('div');
+  step.className = 'hilo-step';
+  step.appendChild(miniCard(rank, suit, !rank));
+  const who = document.createElement('span');
+  who.className = 'hilo-who';
+  who.textContent = caption || '';
+  const rc = document.createElement('strong');
+  rc.textContent = count == null ? '' : countText(count);
+  step.append(who, rc);
+  return step;
+}
+
+const DRILL_CARDS = [['4', '♠'], ['K', '♥'], ['7', '♦'], ['3', '♣'], ['A', '♠'], ['6', '♥'], ['9', '♦'], ['2', '♣']];
+let drill = { i: 0, rc: 0, phase: 'flip', note: '' };
+
+function renderDrill() {
+  const root = $('hilo-drill');
+  if (!root) return;
+  root.innerHTML = '';
+  const status = document.createElement('p');
+  status.className = 'lesson-note';
+  status.textContent = 'Running count ' + countText(drill.rc) + (drill.note ? '. ' + drill.note : '');
+  root.appendChild(status);
+  const row = document.createElement('div');
+  row.className = 'mini-row';
+  for (let k = 0; k < drill.i; k++) row.appendChild(miniCard(DRILL_CARDS[k][0], DRILL_CARDS[k][1]));
+  if (drill.i < DRILL_CARDS.length) {
+    row.appendChild(drill.phase === 'guess'
+      ? miniCard(DRILL_CARDS[drill.i][0], DRILL_CARDS[drill.i][1])
+      : miniCard(null, null, true));
+  }
+  root.appendChild(row);
+  if (drill.i >= DRILL_CARDS.length) {
+    const again = document.createElement('button');
+    again.type = 'button';
+    again.className = 'drill-btn';
+    again.textContent = 'Deal another slice';
+    again.addEventListener('click', () => {
+      drill = { i: 0, rc: 0, phase: 'flip', note: '' };
+      renderDrill();
+    });
+    root.appendChild(again);
+    return;
+  }
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'drill-btn';
+  if (drill.phase === 'flip') {
+    btn.textContent = 'Flip next card';
+    btn.addEventListener('click', () => {
+      drill.phase = 'guess';
+      drill.note = '';
+      renderDrill();
+    });
+    root.appendChild(btn);
+    return;
+  }
+  const rank = DRILL_CARDS[drill.i][0];
+  const next = drill.rc + HILO[rank];
+  const choices = document.createElement('div');
+  choices.className = 'drill-choices';
+  [drill.rc - 1, drill.rc, drill.rc + 1].forEach(n => {
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.className = 'drill-btn';
+    pick.textContent = countText(n);
+    pick.addEventListener('click', () => {
+      if (n === next) {
+        drill.rc = next;
+        drill.i += 1;
+        drill.phase = 'flip';
+        drill.note = 'Correct';
+      } else {
+        drill.note = 'That card is ' + countText(HILO[rank]) + '. The count is ' + countText(next);
+      }
+      renderDrill();
+    });
+    choices.appendChild(pick);
+  });
+  root.appendChild(choices);
+}
+
+function buildCountLesson() {
+  const values = $('hilo-values');
+  if (!values) return;
+  const groups = [
+    ['+1', [['2', '♠'], ['3', '♥'], ['4', '♦'], ['5', '♣'], ['6', '♠']]],
+    ['0', [['7', '♥'], ['8', '♠'], ['9', '♦']]],
+    ['−1', [['10', '♠'], ['J', '♥'], ['Q', '♦'], ['K', '♣'], ['A', '♥']]]
+  ];
+  values.innerHTML = '';
+  groups.forEach(([tag, cards]) => {
+    const group = document.createElement('div');
+    group.className = 'hilo-group';
+    const label = document.createElement('strong');
+    label.className = 'hilo-tag ' + (tag === '+1' ? 'plus' : tag === '−1' ? 'minus' : 'zero');
+    label.textContent = tag;
+    const row = document.createElement('div');
+    row.className = 'mini-row';
+    cards.forEach(([rank, suit]) => row.appendChild(miniCard(rank, suit)));
+    group.append(label, row);
+    values.appendChild(group);
+  });
+  const example = $('hilo-example');
+  example.innerHTML = '';
+  let rc = 0;
+  [['5', '♥'], ['K', '♠'], ['3', '♦'], ['9', '♣'], ['A', '♥'], ['6', '♠']].forEach(([rank, suit]) => {
+    rc += HILO[rank];
+    example.appendChild(hiloStep(rank, suit, '', rc));
+  });
+  const hand = $('hilo-hand');
+  hand.innerHTML = '';
+  [['5', '♥', 'You', 1], ['3', '♦', 'Upcard', 2], ['K', '♠', 'You', 1]].forEach(step => {
+    hand.appendChild(hiloStep(step[0], step[1], step[2], step[3]));
+  });
+  hand.appendChild(hiloStep(null, null, 'Hole', null));
+  const hole = hand.lastElementChild.querySelector('strong');
+  if (hole) hole.textContent = 'later';
+  renderDrill();
+}
+
 function showSpeech(text) {
   const el = $('speech');
   el.textContent = text || '';
@@ -160,6 +293,9 @@ function render() {
   syncBetsFromCount();
   const hideCount = !$('show-count').checked;
   document.querySelectorAll('.hideable').forEach(el => { el.hidden = hideCount; });
+  $('count-panel').classList.toggle('count-off', hideCount);
+  const tcNum = game.trueCount();
+  $('tc-short').textContent = (tcNum > 0 ? '+' : '') + tcNum;
   const stack = game.displayBankroll();
   $('stack').textContent = moneyText(stack);
   const session = money(stack - sessionAnchor);
@@ -198,14 +334,20 @@ function render() {
       const total = document.createElement('div');
       total.className = 'total';
       let line = describeTotal(hand.cards, hand.fromSplit) + (hand.doubled ? ' · doubled' : '');
-      if (game.state === 'done' && hand.settled) {
+      if (hand.settled) {
         const r = hand.result || 0;
-        const word = r > 0 ? 'Win ' : r < 0 ? 'Lose ' : 'Push ';
-        line += ' · ' + word + (r > 0 ? '+' : '') + moneyText(r);
+        line += ' · ' + (r > 0 ? '+' : '') + moneyText(r);
         if (hand.insuranceResult) line += ' · insurance ' + (hand.insuranceResult > 0 ? '+' : '') + moneyText(hand.insuranceResult);
       }
       total.textContent = line;
       box.append(meta, cards, total);
+      const verdict = handVerdict(hand);
+      if (verdict) {
+        const stamp = document.createElement('div');
+        stamp.className = 'verdict ' + (verdict === 'LOSE' ? 'lose' : verdict === 'PUSH' ? 'push' : 'win');
+        stamp.textContent = verdict;
+        box.appendChild(stamp);
+      }
       ph.appendChild(box);
     });
   });
@@ -214,6 +356,7 @@ function render() {
   $('rounds-line').textContent = game.roundsPlayed
     ? game.roundsPlayed + ' · ' + game.roundsWon + ' won'
     : '0';
+  $('hands-won').textContent = String(game.handsWon);
 
   const result = $('hand-result');
   if (game.state === 'done' && game.roundNet != null) {
@@ -263,6 +406,7 @@ function render() {
 
   renderBets();
   renderActions();
+  layoutForViewport();
   $('follow-count').checked = game.followCount;
   $('two-spots').checked = game.twoSpots;
   $('new-shoe-btn').disabled = game.busy();
@@ -315,6 +459,35 @@ function renderBets() {
       }, true)
     );
     wrap.appendChild(row);
+  }
+}
+
+const phoneMedia = window.matchMedia('(max-width: 600px), (max-height: 450px) and (orientation: landscape)');
+
+function layoutForViewport() {
+  const phone = phoneMedia.matches;
+  const actions = $('actions');
+  const slot = $('felt-slot');
+  const dockMain = document.querySelector('.dock-main');
+  const chart = $('chart-btn');
+  const inHand = game.state === 'player' || game.state === 'insurance';
+  if (phone && inHand) {
+    if (actions.parentElement !== slot) slot.appendChild(actions);
+  } else if (actions.parentElement !== dockMain) {
+    dockMain.insertBefore(actions, chart);
+  }
+  const box = $('session-box');
+  const hud = $('count-panel');
+  const trueLine = $('true-line');
+  const handsLine = $('hands-won-line');
+  if (phone) {
+    box.insertBefore($('stack-line'), handsLine);
+    box.insertBefore($('session-line'), handsLine);
+    box.insertBefore($('rounds-line-wrap'), handsLine);
+  } else {
+    hud.insertBefore($('stack-line'), trueLine);
+    hud.insertBefore($('session-line'), trueLine);
+    hud.appendChild($('rounds-line-wrap'));
   }
 }
 
@@ -421,14 +594,55 @@ function showChartSection(name) {
   });
 }
 
+function fillSituation() {
+  const box = $('chart-situation');
+  const focus = chartFocus(game);
+  if (!focus) {
+    box.hidden = true;
+    return;
+  }
+  const hand = game.currentHand() || game.allHands().find(h => h && !h.done);
+  const up = game.dealer.cards[0];
+  const you = $('situation-you');
+  const upBox = $('situation-up');
+  you.innerHTML = '';
+  upBox.innerHTML = '';
+  hand.cards.forEach(card => you.appendChild(cardEl(card, false)));
+  upBox.appendChild(cardEl(up, false));
+  const ranks = hand.cards.map(card => card.rank).join(',');
+  let detail = 'hard ' + hand.total();
+  if (hand.isPair() && !hand.splitAces) detail = 'pair';
+  else if (hand.isSoft()) detail = 'soft ' + hand.total();
+  $('situation-line').textContent = 'You: ' + ranks + ' (' + detail + ') vs Dealer: ' + up.rank;
+  let action = '';
+  if (game.state === 'insurance') action = 'Decline insurance';
+  else if (game.advice()) action = 'Play ' + (ACTION[game.advice()] || game.advice());
+  $('situation-action').textContent = action;
+  box.hidden = false;
+}
+
+function placeChartSheet() {
+  const panel = document.querySelector('#strategy-modal .modal-panel');
+  panel.style.height = '';
+  const phone = window.matchMedia('(max-width: 700px), (max-height: 450px) and (orientation: landscape)').matches;
+  if (!phone) return;
+  const hands = $('player-hands').getBoundingClientRect();
+  const dealer = $('dealer-cards').getBoundingClientRect();
+  const bottom = Math.max(hands.height ? hands.bottom : 0, dealer.height ? dealer.bottom : 0);
+  const room = window.innerHeight - bottom - 8;
+  if (room >= 500) panel.style.height = Math.floor(room) + 'px';
+}
+
 function openChart() {
   closeMenu();
   const focus = chartFocus(game);
   buildChart(focus);
   showChartSection(focus ? focus.section : 'hard');
+  fillSituation();
   const modal = $('strategy-modal');
   modal.hidden = false;
   modal.classList.add('show');
+  placeChartSheet();
   speechLock = 'chart';
   showSpeech(pick(QUOTES.STRATEGY_TEASES));
   $('close-strategy').focus();
@@ -437,6 +651,8 @@ function closeChart() {
   const modal = $('strategy-modal');
   modal.classList.remove('show');
   modal.hidden = true;
+  const panel = modal.querySelector('.modal-panel');
+  if (panel) panel.style.height = '';
   if (speechLock === 'chart') speechLock = null;
 }
 
@@ -554,6 +770,13 @@ function closeMenu() {
   $('menu').hidden = true;
   $('gear-btn').setAttribute('aria-expanded', 'false');
 }
+let countOpen = false;
+$('count-toggle').addEventListener('click', () => {
+  countOpen = !countOpen;
+  $('count-panel').classList.toggle('is-open', countOpen);
+  $('count-toggle').setAttribute('aria-expanded', countOpen ? 'true' : 'false');
+});
+phoneMedia.addEventListener('change', () => { if (game) layoutForViewport(); });
 $('gear-btn').addEventListener('click', () => { if ($('menu').hidden) openMenu(); else closeMenu(); });
 $('close-menu').addEventListener('click', closeMenu);
 $('menu').addEventListener('click', (e) => { if (e.target === $('menu')) closeMenu(); });
