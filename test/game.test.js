@@ -1,6 +1,8 @@
-const assert = require('assert');
-const BJ = require('../game.js');
-const { Game, Hand, Card, basicStrategy, handTotals, describeTotal, validateSettings, clampSettings, simulate, autoPlay } = BJ;
+import assert from 'assert';
+import { Game, Hand, Card } from '../js/game.js';
+import { basicStrategy, handTotals, describeTotal, HILO } from '../js/count.js';
+import { validateSettings, clampSettings } from '../js/settings.js';
+import { simulate, autoPlay } from '../js/analysis.js';
 
 let passed = 0;
 function test(name, fn) {
@@ -196,10 +198,8 @@ test('finding 2: dealer blackjack after a declined insurance is a loss, hole cou
   assert.strictEqual(g.roundNet, -10);
   assert.strictEqual(g.bankroll, 90);
   assert.strictEqual(g.holeCounted, true);
-  assert.strictEqual(g.runningCount, before + HILO('K'));
+  assert.strictEqual(g.runningCount, before + HILO.K);
 });
-
-function HILO(rank) { return BJ.HILO[rank]; }
 
 test('finding 4: insurance does not count the hole until it is seen', () => {
   const g = scripted([

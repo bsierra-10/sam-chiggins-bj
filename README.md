@@ -19,3 +19,20 @@ Rules default to a cruise-ship shoe: 6 or 8 decks, dealer hits soft 17, double a
 ```bash
 node test/game.test.js
 ```
+
+## File layout
+
+The page is static. `index.html` is markup only, `css/table.css` is the layout, and the scripts are native ES modules with relative paths so GitHub Pages can serve them from `/sam-chiggins-bj/` without a build.
+
+- `js/game.js` deals the shoe and pays the hands.
+- `js/count.js` is the Hi-Lo count and the basic-strategy chart.
+- `js/chart.js` draws that chart into the dialog.
+- `js/dealer.js` is Sam Chiggins' lines.
+- `js/settings.js` clamps and checks the table rules.
+- `js/storage.js` reads and writes the saved stack and toggles.
+- `js/analysis.js` is the true-count edge table and the bankroll simulator.
+- `js/ui.js` renders the table and the menu.
+- `js/main.js` starts the page.
+- `assets/sam.jpg` is the dealer portrait.
+
+Open `index.html` through the Pages site, or from a local static server (`python3 -m http.server`). A module page needs that HTTP origin; a `file://` address will not load the scripts.
