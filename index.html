@@ -21,7 +21,7 @@
       --tap: 44px;
     }
     * { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
+    html, body { height: 100%; margin: 0; overflow-x: clip; }
     body {
       font-family: "Segoe UI", system-ui, sans-serif;
       background: #070d14;
@@ -65,11 +65,14 @@
     }
     .top {
       display: grid;
-      grid-template-columns: 76px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
       gap: 8px;
-      align-items: center;
+      align-items: start;
+      min-width: 0;
     }
-    .sam { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .sam-col { min-width: 0; }
+    .portrait-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+    .portrait { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
     .dealer-photo {
       width: 72px;
       height: 54px;
@@ -148,17 +151,30 @@
     }
     .speech {
       display: none;
-      margin: 8px 0 0;
+      position: relative;
+      flex: 1 1 auto;
+      min-width: 0;
+      max-width: 100%;
+      margin: 2px 0 0;
       background: #fff;
       color: #1a1408;
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 8px 10px;
-      width: 100%;
-      max-width: 100%;
       overflow-wrap: anywhere;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      line-height: 1.35;
+      box-shadow: 0 3px 10px rgba(0,0,0,.28);
     }
     .speech.show { display: block; }
+    .speech::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 16px;
+      border-style: solid;
+      border-width: 7px 8px 7px 0;
+      border-color: transparent #fff transparent transparent;
+    }
     .player-hands {
       display: flex;
       flex-wrap: wrap;
@@ -177,24 +193,30 @@
     .hand.active { border-color: #9ee7ff; box-shadow: 0 0 0 1px #9ee7ff; }
     .hand .meta, .hand .total { font-size: 0.85rem; font-weight: 700; }
     .hand .total { color: #fff; }
-    .count-panel {
-      grid-column: 1 / -1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px 12px;
+    .hud {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px 10px;
       background: rgba(0,0,0,.55);
       border-radius: 10px;
-      padding: 8px 10px;
+      padding: 6px 8px;
+      font-size: 0.82rem;
       font-weight: 700;
+      min-width: 0;
     }
-    .count-panel strong { color: var(--gold); }
-    .count-panel .hideable[hidden] { display: none; }
-    #hand-result, #notice { margin: 6px 0 0; text-align: center; min-height: 1.2em; }
-    #hand-result { font-weight: 700; }
-    #coach { margin: 4px 0 0; text-align: center; border-radius: 8px; padding: 6px 8px; font-weight: 700; min-height: 0; }
-    #coach:empty { display: none; }
+    .hud-line { display: flex; justify-content: space-between; gap: 6px; min-width: 0; }
+    .hud-line span { color: var(--muted); font-weight: 650; }
+    .hud strong { color: var(--gold); white-space: nowrap; }
+    .hud .hideable[hidden] { display: none !important; }
+    .play-area { margin-top: 8px; min-width: 0; }
+    .notes { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 6px; min-width: 0; }
+    .notes p { margin: 0; max-width: min(480px, 100%); text-align: center; overflow-wrap: anywhere; }
+    #hand-result:empty, #notice:empty, #coach:empty { display: none; }
+    #hand-result:not(:empty), #notice:not(:empty) { display: block; font-weight: 700; }
+    #coach:not(:empty) { display: block; border-radius: 8px; padding: 4px 10px; font-weight: 700; }
     #coach.ok { background: var(--ok); color: #e9ffe9; }
     #coach.bad { background: var(--danger); color: #ffe8e8; }
+    #notice:not(:empty) { color: #ffe0a3; }
     .panel { background: #121a2b; border-radius: 12px; padding: 12px; }
     .panel h2 { margin: 0 0 8px; font-size: 1.15rem; }
     label.field { display: block; margin: 10px 0; }
@@ -221,38 +243,73 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
+      min-width: 0;
     }
     .dock[hidden] { display: none; }
-    .bet-row, .actions, .tools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-    @media (max-width: 799px) {
-      .bet-row, .tools { flex-wrap: nowrap; overflow-x: auto; }
-      .bet-row::-webkit-scrollbar, .tools::-webkit-scrollbar { height: 0; }
-      .dock .tools { gap: 4px; font-size: 0.86rem; }
-      .dock .tools button { padding: 0 8px; }
+    .bet-rows { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .bet-rows[hidden] { display: none; }
+    .bet-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .spot-name { font-size: 0.75rem; font-weight: 800; color: var(--gold); width: 1.6rem; }
+    .chip, #gear-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid #f4e4a8;
+      background: radial-gradient(circle at 35% 35%, #ffe9a3, #c9962e 70%);
+      color: var(--ink);
+      font-weight: 800;
     }
-    .dock button, .panel > button, .sim-row button {
+    #gear-btn { border-radius: 10px; font-size: 1.2rem; }
+    .bet-amt { min-width: 2.4rem; text-align: center; font-size: 1.05rem; font-weight: 800; color: #fff; }
+    .dock-main { display: flex; gap: 6px; align-items: stretch; min-width: 0; }
+    .actions { display: flex; flex: 1 1 auto; gap: 6px; min-width: 0; }
+    .actions button, .menu-actions button, .panel > button, .sim-row button, .drawer-panel button {
       min-height: var(--tap);
-      padding: 0 12px;
+      padding: 0 10px;
       border: 0;
       border-radius: 8px;
       background: var(--gold-btn);
       color: var(--ink);
       font-weight: 800;
     }
-    .dock button:disabled {
+    .actions button { flex: 1 1 0; min-width: 0; }
+    .actions button:disabled, .menu-actions button:disabled {
       background: #3a463e;
       color: #d5ddd6;
     }
-    .bet-amt { min-width: 4.5rem; text-align: center; font-size: 1.05rem; }
     .check {
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       min-height: var(--tap);
-      padding-right: 6px;
       font-weight: 650;
     }
-    .keys { display: none; margin: 0; color: var(--muted); font-size: 0.8rem; }
+    .drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(0,0,0,.5);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .drawer[hidden] { display: none; }
+    .drawer-panel {
+      width: min(440px, 100%);
+      max-height: min(78dvh, 560px);
+      overflow: auto;
+      background: #102033;
+      color: #f4f7fb;
+      border-radius: 16px 16px 0 0;
+      border: 2px solid var(--gold-btn);
+      border-bottom: 0;
+    }
+    .menu-grid, .menu-actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+    .menu-actions button { flex: 1 1 calc(50% - 8px); }
+    .menu-note, .keys { margin: 0; padding: 0 12px 10px; color: var(--muted); font-size: 0.85rem; }
     footer { text-align: center; color: #9aa6b2; font-size: 0.75rem; padding: 2px 8px 6px; }
     .modal {
       position: fixed;
@@ -309,31 +366,22 @@
       .card .big { font-size: 1.05rem; }
       .card .corner { font-size: 0.62rem; }
       .cards { min-height: 64px; }
-      .count-panel { flex-wrap: nowrap; overflow-x: auto; padding: 4px 8px; }
-      #coach:not(:empty) { position: sticky; bottom: 0; z-index: 2; background: rgba(8, 30, 18, 0.94); }
+      .hud { padding: 4px 6px; }
     }
     @media (max-height: 820px) { footer { display: none; } }
     @media (min-width: 800px) {
       header h1 { font-size: 1.55rem; }
       header p { font-size: 0.85rem; }
       .felt { padding: 14px; }
-      .top { grid-template-columns: 168px minmax(0, 1fr) 250px; align-items: center; }
-      .sam { grid-column: 1; grid-row: 1; }
+      .top { grid-template-columns: minmax(280px, 1.2fr) minmax(200px, 1fr) 180px; align-items: start; }
       .dealer-zone { grid-column: 2; grid-row: 1; }
       .dealer-photo { width: 148px; height: 108px; }
-      .count-panel {
-        grid-column: 3;
-        grid-row: 1;
-        flex-direction: column;
-        flex-wrap: nowrap;
-        align-content: center;
-      }
+      .hud { grid-column: 3; grid-row: 1; grid-template-columns: 1fr; align-content: start; }
       .card { width: 74px; height: 104px; }
       .card .corner { font-size: 0.95rem; }
       .card .big { font-size: 1.8rem; }
       .cards { min-height: 104px; }
-      .keys { display: block; }
-      .tip-row button { min-height: var(--tap); font-size: 0.85rem; }
+      .tip-row button { min-height: 36px; font-size: 0.85rem; }
     }
     @media (prefers-reduced-motion: reduce) {
       .card.pop { animation: none; }
@@ -354,32 +402,39 @@
     <div class="stage">
       <section id="panel-table" class="felt" aria-label="Blackjack table">
         <div class="top">
-          <div class="sam">
-            <img id="dealer-photo" class="dealer-photo" src="assets/sam.jpg" alt="Sam Chiggins, the dealer">
-            <div class="tip-row">
-              <button type="button" id="tip-btn">Tip</button>
-              <button type="button" id="tip69-btn" hidden>69</button>
+          <div class="sam-col">
+            <div class="portrait-row">
+              <div class="portrait">
+                <img id="dealer-photo" class="dealer-photo" src="assets/sam.jpg" alt="Sam Chiggins, the dealer">
+                <div class="tip-row">
+                  <button type="button" id="tip-btn">Tip</button>
+                  <button type="button" id="tip69-btn" hidden>69</button>
+                </div>
+              </div>
+              <p id="speech" class="speech" role="status"></p>
             </div>
           </div>
           <div class="dealer-zone">
             <h2>Dealer <span id="dealer-total"></span></h2>
             <div id="dealer-cards" class="cards" aria-live="polite"></div>
           </div>
-          <div class="count-panel" id="count-panel">
-            <div>Stack <strong id="stack">0</strong></div>
-            <div>Session <strong id="session">0</strong></div>
-            <div class="hideable">True <strong id="true-count">0</strong></div>
-            <div class="hideable">Run <strong id="running-count">0</strong></div>
-            <div class="hideable">Decks <strong id="decks-left">6.0</strong></div>
-            <div class="hideable">Count bet <strong id="count-bet">1</strong></div>
-            <div id="bet-now">Bet <strong id="this-bet">1</strong></div>
+          <aside class="hud" id="count-panel" aria-label="Table stats">
+            <div class="hud-line"><span>Stack</span> <strong id="stack">0</strong></div>
+            <div class="hud-line"><span>Session</span> <strong id="session">0</strong></div>
+            <div class="hud-line hideable"><span>True</span> <strong id="true-count">0</strong></div>
+            <div class="hud-line hideable"><span>Run</span> <strong id="running-count">0</strong></div>
+            <div class="hud-line hideable"><span>Decks</span> <strong id="decks-left">6.0</strong></div>
+            <div class="hud-line"><span>Rounds</span> <strong id="rounds-line">0</strong></div>
+          </aside>
+        </div>
+        <div class="play-area">
+          <div id="player-hands" class="player-hands"></div>
+          <div class="notes">
+            <p id="hand-result" role="status"></p>
+            <p id="coach" role="status"></p>
+            <p id="notice" role="status"></p>
           </div>
         </div>
-        <p id="speech" class="speech" role="status"></p>
-        <div id="player-hands" class="player-hands"></div>
-        <p id="hand-result" role="status"></p>
-        <p id="coach" role="status"></p>
-        <p id="notice" role="status"></p>
       </section>
       <section id="panel-ev" class="panel" hidden>
         <h2>True count and edge</h2>
@@ -434,22 +489,38 @@
       </section>
     </div>
     <div class="dock" id="dock">
-      <div id="bet-rows"></div>
-      <div class="tools">
-        <label class="check"><input type="checkbox" id="two-spots" aria-label="Play two spots"> 2 spots</label>
-        <label class="check"><input type="checkbox" id="follow-count" checked aria-label="Bet the true count automatically"> Auto bet</label>
-        <label class="check"><input type="checkbox" id="show-count" checked aria-label="Show the Hi-Lo count"> Hi-Lo</label>
-        <label class="check"><input type="checkbox" id="show-coach" checked aria-label="Show basic strategy hints"> Coach</label>
-        <button type="button" id="strategy-btn">Strategy</button>
-        <button type="button" id="new-shoe-btn" aria-label="New shoe">Shoe</button>
-        <button type="button" id="reset-btn">Reset</button>
-        <button type="button" id="count-bet-btn" aria-label="Set the bet to the true count">Count</button>
-        <button type="button" id="rebet-btn">Rebet</button>
+      <div id="bet-rows" class="bet-rows"></div>
+      <div class="dock-main">
+        <div class="actions" id="actions"></div>
+        <button type="button" id="gear-btn" aria-label="Open table menu" aria-expanded="false" aria-controls="menu">⚙</button>
       </div>
-      <div class="actions" id="actions"></div>
-      <p class="keys">Keys: Space deal · H hit · S stand · D double · P split · I insurance · N no insurance · R rebet</p>
     </div>
     <footer>Hi-Lo count · H17 · DAS · no surrender · 3:2</footer>
+  </div>
+
+  <div id="menu" class="drawer" hidden>
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+      <div class="modal-head">
+        <h2 id="menu-title">Table</h2>
+        <button type="button" id="close-menu">Close</button>
+      </div>
+      <div class="menu-grid">
+        <label class="check"><input type="checkbox" id="two-spots" aria-label="Play two spots"> Two spots</label>
+        <label class="check"><input type="checkbox" id="follow-count" checked aria-label="Bet the true count automatically"> Auto bet</label>
+        <label class="check"><input type="checkbox" id="show-count" checked aria-label="Show the Hi-Lo count"> Show count</label>
+        <label class="check"><input type="checkbox" id="show-coach" checked aria-label="Show basic strategy hints"> Strategy coach</label>
+      </div>
+      <p class="menu-note">Count bet <strong id="count-bet">1</strong></p>
+      <div class="menu-actions">
+        <button type="button" id="count-bet-btn">Use count bet</button>
+        <button type="button" id="rebet-btn">Rebet</button>
+        <button type="button" id="clear-bet-btn">Clear bets</button>
+        <button type="button" id="strategy-btn">Strategy chart</button>
+        <button type="button" id="new-shoe-btn">New shoe</button>
+        <button type="button" id="reset-btn">Reset stack</button>
+      </div>
+      <p class="keys">Keys: Space deal · H hit · S stand · D double · P split · I insurance · N decline · R rebet</p>
+    </div>
   </div>
 
   <div id="strategy-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="strategy-title" hidden>
